@@ -3,6 +3,11 @@ public class MyComponent
     protected MyObject _thisObject;
     protected bool _isActive = true;
 
+    protected string DebugPrefix
+    {
+        get => GetType().ToString();
+    }
+
     public MyObject ThisObject
     {
         get => _thisObject;

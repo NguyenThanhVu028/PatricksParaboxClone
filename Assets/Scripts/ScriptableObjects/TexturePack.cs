@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "TexturePack", menuName = "Scriptable Objects/TexturePack")]
 public class TexturePack : ScriptableObject
 {
-    public const string DebugPrefix = "[TexturePack]";
+    protected const string _debugPrefix = "[TexturePack]";
     [SerializeField] List<NormalTextureInfo> _normalTextures = new();
     [SerializeField] List<AnimatedTextureInfo> _animatedTexture = new();
 
@@ -27,7 +27,7 @@ public class TexturePack : ScriptableObject
             }
         }
 
-        Debug.LogWarning($"{DebugPrefix} {textureName} is not in the TexturePack!");
+        Debug.LogWarning($"{_debugPrefix} {textureName} is not in the TexturePack!");
         return null;
     }
 

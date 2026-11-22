@@ -10,8 +10,6 @@ public class BaseCubeRenderer : BaseRenderer
     protected Material _cachedMaterial = null;
     protected Mesh _cachedMesh = null;
 
-    protected virtual string DebugPrefix { get; }
-
     // === 1.0f === (Max sorting order)
     // Icons
     // === 0.75f === (IconsMinSortingOrder)

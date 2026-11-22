@@ -7,6 +7,11 @@ public abstract class MyObject
     protected RelativeTransform _transform;
     protected bool _isActive = true;
 
+    protected string DebugPrefix
+    {
+        get => GetType().ToString();
+    }
+
     public event Action OnEnable;
     public event Action OnDisable;
     public event Action OnStart;

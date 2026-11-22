@@ -5,7 +5,7 @@ using UnityEngine;
 // Data that holds all the relations between cubes
 public class CubeRelationTree
 {
-    private const string DEBUG_PREFIX = "[CubeRelationTree]";
+    private const string _debugPrefix = "[CubeRelationTree]";
 
     private Dictionary<BaseCube, Relation> _relations;
 
@@ -22,7 +22,7 @@ public class CubeRelationTree
     {
         if (childCube == null)
         {
-            Debug.LogWarning($"{DEBUG_PREFIX} Cannot establish relation on a null child cube!");
+            Debug.LogWarning($"{_debugPrefix} Cannot establish relation on a null child cube!");
             return;
         }
 

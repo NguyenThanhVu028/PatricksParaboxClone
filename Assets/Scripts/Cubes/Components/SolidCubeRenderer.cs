@@ -3,11 +3,6 @@ using UnityEngine;
 
 public class SolidCubeRenderer : BaseCubeRenderer
 {
-    protected override string DebugPrefix
-    {
-        get => "[SolidCubeRenderer]";
-    }
-
     protected override void DrawOptionals(float minSortingOrder, float maxSortingOrder, Rect rect, float exposure, Rect? scissorRect)
     {
         RecursiveCamera.Instance?.AddRenderCall(new RecursiveCamera.RenderCall()
