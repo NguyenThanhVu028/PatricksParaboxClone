@@ -13,13 +13,8 @@ public class TriggerButtonRenderer : BaseCubeRenderer
         _textureName = textureName;
     }
 
-    public override void Render(float minSortingOrder, float maxSortingOrder, Rect rect)
+    protected override void DrawOptionals(float minSortingOrder, float maxSortingOrder, Rect rect, float exposure, Rect? scissorRect)
     {
-        if (!CacheAssets())
-        {
-            return;
-        }
-
         float totalDuration = _glowTime + _settleTime;
         float elapsedTime = Time.timeSinceLevelLoad % totalDuration;
         float opacity = _minOpacity;
@@ -34,7 +29,7 @@ public class TriggerButtonRenderer : BaseCubeRenderer
             SortingOrder = minSortingOrder,
             Callback = () =>
             {
-                DrawBase(rect, opacity);
+                DrawBase(rect, opacity, exposure, scissorRect);
             }
         });
     }
@@ -55,7 +50,7 @@ public class TriggerButtonRenderer : BaseCubeRenderer
         return true;
     }
 
-    private void DrawBase(Rect rect, float opacity)
+    private void DrawBase(Rect rect, float opacity, float exposure = 0, Rect? scissorRect = null)
     {
         Color color = _cachedColorPalette != null ? _cachedColorPalette.GetColor((ThisObject as BaseCube).Color) : Color.white;
         color.a = opacity;
@@ -66,6 +61,8 @@ public class TriggerButtonRenderer : BaseCubeRenderer
             Material = _cachedMaterial,
             Texture = _cachedTexturePack.GetTexture(_textureName).GetTexture(),
             Rect = rect,
+            Exposure = exposure,
+            worldSpaceScissorRect = scissorRect,
             Color = color
         });
     }

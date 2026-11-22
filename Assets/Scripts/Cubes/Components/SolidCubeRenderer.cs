@@ -8,24 +8,19 @@ public class SolidCubeRenderer : BaseCubeRenderer
         get => "[SolidCubeRenderer]";
     }
 
-    public override void Render(float minSortingOrder, float maxSortingOrder, Rect rect)
+    protected override void DrawOptionals(float minSortingOrder, float maxSortingOrder, Rect rect, float exposure, Rect? scissorRect)
     {
-        if (!CacheAssets())
-        {
-            return;
-        }
-
         RecursiveCamera.Instance?.AddRenderCall(new RecursiveCamera.RenderCall()
         {
             SortingOrder = minSortingOrder,
             Callback = () =>
             {
-                DrawBase(rect);
+                DrawBase(rect, exposure, scissorRect);
             }
         });
     }
 
-    public void DrawBase(Rect rect)
+    public void DrawBase(Rect rect, float exposure = 0, Rect? scissorRect = null)
     {
         RenderingUtils.RenderMesh(new RenderingUtils.RenderRequestData()
         {
@@ -33,6 +28,8 @@ public class SolidCubeRenderer : BaseCubeRenderer
             Material = _cachedMaterial,
             Texture = _cachedTexturePack.GetTexture(TextureName.Cube_SolidCube).GetTexture(),
             Rect = rect,
+            Exposure = exposure,
+            worldSpaceScissorRect = scissorRect,
             Color = _cachedColorPalette != null ? _cachedColorPalette.GetColor((ThisObject as BaseCube).Color) : Color.white,
         });
 
