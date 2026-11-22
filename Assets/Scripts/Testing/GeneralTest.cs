@@ -33,7 +33,7 @@ public class GeneralTest : MonoBehaviour
         RecursiveCamera.Instance.ClearAllCubesToRender();
         for (int i = 0; i < _testMultipleCubeCount; i++)
         {
-            RecursiveCamera.Instance.AddCubeToRender(new SolidCube());
+            RecursiveCamera.Instance.AddCubeToRender(new PlayerButton());
         }
         // RecursiveCamera.Instance.AddCubeToRender(new SolidCube());
         // RecursiveCamera.Instance.AddCubeToRender(new SolidCube());

@@ -375,6 +375,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c81790f5150e6c43b339a5842e935c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _testMultipleCubeCount: 25
 --- !u!4 &1615553775
 Transform:
   m_ObjectHideFlags: 0

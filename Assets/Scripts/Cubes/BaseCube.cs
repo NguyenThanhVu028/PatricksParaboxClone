@@ -2,12 +2,21 @@ using System;
 
 public class BaseCube : MyObject
 {
+    // Static: Cannot be pushed, Hollow: Every cube can move through it
+    public enum CubeState { Normal, Static, Hollow }
+
+    protected CubeState _cubeState = CubeState.Normal;
     protected ColorType _color;
     protected bool _isPlayer;
     protected bool _isPossessable;
     protected bool _isSecondaryPlayer;
 
     protected BaseRenderer _renderer;
+
+    public CubeState CurrentCubeState
+    {
+        get => _cubeState;
+    }
 
     public ColorType Color
     {
@@ -44,7 +53,7 @@ public class BaseCube : MyObject
 
     public BaseCube(bool isActive) : base(isActive) { }
 
-    public void Init(CubeDetails cubeDetails)
+    public virtual void Init(CubeDetails cubeDetails)
     {
         _color = Enum.Parse<ColorType>(cubeDetails.ColorID);
         _isPlayer = cubeDetails.IsPlayer;

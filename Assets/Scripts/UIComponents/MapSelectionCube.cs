@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 public class MapSelectionCube : ContainerCube
 {
     [SerializeField] List<MapSelectionCube> dependentMapSelectionCubes = new();
-    [SerializeField] TriggerButton triggerButtonPrefab;
+    [SerializeField] Old_TriggerButton triggerButtonPrefab;
     [Min(1)]
     [SerializeField] int mapIndex = 1;
     [SerializeField] string mapName;

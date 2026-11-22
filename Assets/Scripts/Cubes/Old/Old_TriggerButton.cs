@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-public class TriggerButton : Old_Cube
+public class Old_TriggerButton : Old_Cube
 {
     [SerializeField] protected UnityEvent onButtonActivated = new();
     [SerializeField] protected UnityEvent onButtonDeactivated = new();

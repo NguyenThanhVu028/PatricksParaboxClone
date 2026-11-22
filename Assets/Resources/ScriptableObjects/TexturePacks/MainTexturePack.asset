@@ -58,6 +58,12 @@ MonoBehaviour:
   - TextureName: 14
     Texture:
       _texture: {fileID: 2800000, guid: 02ace0b2ae698254b9ec0db27a6deea9, type: 3}
+  - TextureName: 15
+    Texture:
+      _texture: {fileID: 2800000, guid: 175e12687aa54ee438e47c5b6034dc6e, type: 3}
+  - TextureName: 16
+    Texture:
+      _texture: {fileID: 2800000, guid: 225b00a94e51379488417c93b0a72c8b, type: 3}
   _animatedTexture:
   - TextureName: 17
     Texture:

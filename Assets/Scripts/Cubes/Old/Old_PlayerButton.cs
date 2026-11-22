@@ -1,7 +1,6 @@
 using UnityEngine;
-using UnityEngine.Events;
 
-public class PlayerButton : TriggerButton
+public class Old_PlayerButton : Old_TriggerButton
 {
     [SerializeField] string buttonActivatedAudioID = "Button Activated";
     [SerializeField] string buttonDeactivatedAudioID = "Button Deactivated";

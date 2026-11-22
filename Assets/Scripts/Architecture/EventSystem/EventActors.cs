@@ -3,15 +3,15 @@ using UnityEngine;
 
 public class EventPublisher
 {
-    protected Dictionary<GameEvents, List<IEventListener>> _normalListeners = new();
-    protected Dictionary<GameEvents, List<IEventListener>> _onceTimeListeners = new();
-    protected Dictionary<GameEvents, (float, object)> _previousEvents = new();
+    protected Dictionary<GameEvent, List<IEventListener>> _normalListeners = new();
+    protected Dictionary<GameEvent, List<IEventListener>> _onceTimeListeners = new();
+    protected Dictionary<GameEvent, (float, object)> _previousEvents = new();
 
     /// <summary>
     /// Normal listeners. Only listen for event fired AFTER subscription.
     /// </summary>
     /// <param name="listener"></param>
-    public void AddListener(IEventListener listener, GameEvents eventName)
+    public void AddListener(IEventListener listener, GameEvent eventName)
     {
         if (listener == null)
         {
@@ -24,11 +24,26 @@ public class EventPublisher
         }
         _normalListeners[eventName].Add(listener);
     }
+
+    public void RemoveListener(IEventListener listener, GameEvent eventName)
+    {
+        if (listener == null)
+        {
+            return;
+        }
+        _normalListeners ??= new();
+
+        if (_normalListeners.ContainsKey(eventName))
+        {
+            _normalListeners[eventName].Remove(listener);
+        }
+    }
+
     /// <summary>
     /// These listeners only listen to the event once, can listen for event that has already fired in THE SAME FRAME.
     /// </summary>
     /// <param name="listener"></param>
-    public void AddListenerOnce(IEventListener listener, GameEvents eventName)
+    public void AddListenerOnce(IEventListener listener, GameEvent eventName)
     {
         if (listener == null)
         {
@@ -56,7 +71,21 @@ public class EventPublisher
         }
     }
 
-    public void InvokeEvent(GameEvents eventName, object value)
+    public void RemoveListenerOnce(IEventListener listener, GameEvent eventName)
+    {
+        if (listener == null)
+        {
+            return;
+        }
+        _onceTimeListeners ??= new();
+
+        if (_onceTimeListeners.ContainsKey(eventName))
+        {
+            _onceTimeListeners[eventName].Remove(listener);
+        }
+    }
+
+    public void InvokeEvent(GameEvent eventName, object value)
     {
         Debug.Log($"Event invoke: {eventName}, {value}");
 
@@ -93,5 +122,5 @@ public class EventPublisher
 
 public interface IEventListener
 {
-    public void ReceiveEvent(GameEvents eventName, object value);
+    public void ReceiveEvent(GameEvent eventName, object value);
 }

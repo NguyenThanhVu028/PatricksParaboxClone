@@ -1,13 +1,10 @@
-using System;
-using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
-public class SceneEvents : EventPublisher
+public class SceneEventsHub : EventPublisher
 {
-    private static SceneEvents _instance = null;
+    private static SceneEventsHub _instance = null;
 
-    public static SceneEvents Instance
+    public static SceneEventsHub Instance
     {
         get
         {
