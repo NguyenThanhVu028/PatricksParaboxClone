@@ -1,0 +1,33 @@
+# LEVEL_CONFIG
+##      TIME                200
+##      CAMERA_MODE         SingleCube
+
+# CUBES
+##      YELLOW_CONTAINER
+###         CUBE_TYPE       Container
+###         COLOR_ID        Yellow
+###         CUBE_GRID       [
+                                [ WALL WALL WALL WALL WALL ]
+                                [ WALL FLOOR FLOOR SIMPLE_CUBE_PLAYER WALL ]
+                                [ WALL FLOOR FLOOR FLOOR WALL ]
+                                [ WALL FLOOR FLOOR FLOOR FLOOR ]
+                                [ WALL WALL WALL WALL WALL ]
+                            ]
+
+##      PLAYER_CUBE
+###         CUBE_TYPE       Solid
+###         COLOR_ID        Player
+###         IS_PLAYER       True
+
+##      RED_CUBE
+            CUBE_TYPE       Container
+###         COLOR_ID        Red
+###         CUBE_GRID       [
+                                [ FLOOR FLOOR FLOOR ]
+                                [ FLOOR YELLOW_CUBE FLOOR ]
+                                [ FLOOR FLOOR FLOOR ]
+                            ]
+
+##      CLONE_CUBE_1
+###         CUBE_TYPE       Clone
+###         MAIN_CUBE_ID    YELLOW_CONTAINER

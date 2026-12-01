@@ -1,6 +1,6 @@
 using UnityEngine.SceneManagement;
 
-public class SceneEventsHub : EventPublisher
+public class SceneEventsHub : EventHub
 {
     private static SceneEventsHub _instance = null;
 

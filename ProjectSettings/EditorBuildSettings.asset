@@ -98,6 +98,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/RealGameLevels/Center3.unity
     guid: 9d778e4f5ef53a6468ff0af7b3f43c51
+  - enabled: 1
+    path: Assets/Scenes/Final/BootScene.unity
+    guid: 6857e1934bfef5b4bb89133144695f47
+  - enabled: 1
+    path: Assets/Scenes/Final/GameScene.unity
+    guid: 0b0d5149ee0d4c54cb96ad0b46a79799
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 38e9cbbcb5f0c7e408edb898f8efd762, type: 3}
   m_UseUCBPForAssetBundles: 0

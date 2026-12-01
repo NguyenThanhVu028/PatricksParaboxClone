@@ -2,13 +2,13 @@ using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 
-[CustomEditor(typeof(CubesManager))]
+[CustomEditor(typeof(Old_CubesManager))]
 public class CubesManagerEditor : Editor
 {
-    private CubesManager cubesManager;
+    private Old_CubesManager cubesManager;
     private void OnEnable()
     {
-        cubesManager = (CubesManager)target;
+        cubesManager = (Old_CubesManager)target;
     }
     public override void OnInspectorGUI()
     {
@@ -16,7 +16,7 @@ public class CubesManagerEditor : Editor
     }
 
     [DrawGizmo(GizmoType.Selected | GizmoType.NonSelected | GizmoType.Pickable)]
-    static void OnDrawGizmos(CubesManager cubesManager, GizmoType gizmoType)
+    static void OnDrawGizmos(Old_CubesManager cubesManager, GizmoType gizmoType)
     {
         Camera sceneCam = SceneView.lastActiveSceneView.camera;
         if (sceneCam == null) return;

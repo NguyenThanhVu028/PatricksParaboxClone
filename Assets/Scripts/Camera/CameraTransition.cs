@@ -88,7 +88,7 @@ public class ZoomingTransition : CameraTransition
         else return ZoomOutCoroutine(mainCamera, cubesToTraverse[cubesToTraverse.Count - 1].Cube, targetTime);
     }
 
-    private IEnumerator ZoomInCoroutine(MainCamera mainCamera, ContainerCube newTarget, float time)
+    private IEnumerator ZoomInCoroutine(MainCamera mainCamera, Old_ContainerCube newTarget, float time)
     {
         /* Zoom in logic:
          * - Target cube is still the old target at first
@@ -134,7 +134,7 @@ public class ZoomingTransition : CameraTransition
         mainCamera.FocusOnTargetCube();
         mainCamera.Render(-0.1f);
     }
-    private IEnumerator ZoomOutCoroutine(MainCamera mainCamera, ContainerCube newTarget, float time)
+    private IEnumerator ZoomOutCoroutine(MainCamera mainCamera, Old_ContainerCube newTarget, float time)
     {
         /* Zoom out logic:
          * - Target cube is set to the new target
@@ -237,7 +237,7 @@ public class FadeTransition : CameraTransition
         float elapsedTime = -1;
         float defaultExposure = mainCamera.Exposure;
         bool updatedCamera = false;
-        ContainerCube targetCube = cubesToTraverse[cubesToTraverse.Count - 1].Cube;
+        Old_ContainerCube targetCube = cubesToTraverse[cubesToTraverse.Count - 1].Cube;
         while (elapsedTime < targetTime)
         {
             if (elapsedTime < 0) elapsedTime = 0;

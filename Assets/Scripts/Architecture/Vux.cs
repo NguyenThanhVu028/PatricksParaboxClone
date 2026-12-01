@@ -12,11 +12,11 @@ public class Vux : MonoBehaviour
 
 
     // Game Life Cycle
-    public event Action<float> OnUpdate;
-    public event Action<float> OnLateUpdate;
-    public event Action<float> OnFixedUpdate;
-    public event Action OnPreRender;
-    public event Action OnRender;
+    // public event Action<float> OnUpdate;
+    // public event Action<float> OnLateUpdate;
+    // public event Action<float> OnFixedUpdate;
+    // public event Action OnPreRender;
+    // public event Action OnRender;
 
     private void Awake()
     {
@@ -44,27 +44,32 @@ public class Vux : MonoBehaviour
 
     private void Update()
     {
-        OnUpdate?.Invoke(Time.deltaTime);
+        //OnUpdate?.Invoke(Time.deltaTime);
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.Update, Time.deltaTime);
     }
 
     private void LateUpdate()
     {
-        OnLateUpdate?.Invoke(Time.deltaTime);
+        //OnLateUpdate?.Invoke(Time.deltaTime);
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.LateUpdate, Time.deltaTime);
     }
 
     private void FixedUpdate()
     {
-        OnFixedUpdate?.Invoke(Time.fixedDeltaTime);
+        //OnFixedUpdate?.Invoke(Time.fixedDeltaTime);
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.FixedUpdate, Time.fixedDeltaTime);
     }
 
     private void HandlePreRender()
     {
-        OnPreRender?.Invoke();
+        //OnPreRender?.Invoke();
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.PreRender);
     }
 
     private void HandleRender()
     {
-        OnRender?.Invoke();
+        //OnRender?.Invoke();
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.Render);
     }
 
 }

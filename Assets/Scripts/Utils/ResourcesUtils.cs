@@ -9,7 +9,8 @@ public class ResourcesUtils
         {ResourceType.Prefabs, "Prefabs"},
         {ResourceType.ScriptableObjects, "ScriptableObjects"},
         {ResourceType.Meshes, "Meshes"},
-        {ResourceType.Materials, "Materials"}
+        {ResourceType.Materials, "Materials"},
+        {ResourceType.Levels, "Levels"}
     };
 
     public static Dictionary<(ResourceType, string), Object> _cache = new();
@@ -52,24 +53,29 @@ public class ResourcesUtils
         return resource == null ? false : true;
     }
 
-    public static T[] LoadAll<T>(ResourceType resourceType, string resourceName) where T : Object
+    public static T[] LoadAll<T>(ResourceType resourceType) where T : Object
     {
         string path;
         if (!ResourcesPathPrefixes.ContainsKey(resourceType))
         {
-            path = resourceName;
+            return null;
         }
         else
         {
-            path = ResourcesPathPrefixes[resourceType] + "/" + resourceName;
+            path = ResourcesPathPrefixes[resourceType];
         }
 
         return Resources.LoadAll<T>(path);
     }
 
-    public static bool TryLoadAll<T>(ResourceType resourceType, string resourceName, out T[] resources) where T : Object
+    public static bool TryLoadAll<T>(ResourceType resourceType, out T[] resources) where T : Object
     {
-        resources = LoadAll<T>(resourceType, resourceName);
-        return (resources == null || resources.Length == 0) ? false : true;
+        resources = LoadAll<T>(resourceType);
+        return resources != null && resources.Length != 0;
+    }
+
+    public static string GetFullPath(ResourceType resourceType, string resourceName)
+    {
+        return "";
     }
 }

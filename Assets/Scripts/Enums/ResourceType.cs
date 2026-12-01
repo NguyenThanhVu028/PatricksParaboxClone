@@ -4,5 +4,6 @@ public enum ResourceType
     ScriptableObjects,
     LevelDesigns,
     Meshes,
-    Materials
+    Materials,
+    Levels
 }

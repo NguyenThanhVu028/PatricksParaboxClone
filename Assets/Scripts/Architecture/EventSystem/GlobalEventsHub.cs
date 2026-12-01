@@ -1,4 +1,6 @@
-public class GlobalEventsHub : EventPublisher
+using System;
+
+public class GlobalEventsHub : EventHub
 {
     private static GlobalEventsHub _instance = null;
 

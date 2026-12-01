@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class MapSelectionCube : ContainerCube
+public class MapSelectionCube : Old_ContainerCube
 {
     [SerializeField] List<MapSelectionCube> dependentMapSelectionCubes = new();
     [SerializeField] Old_TriggerButton triggerButtonPrefab;

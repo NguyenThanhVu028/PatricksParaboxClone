@@ -108,7 +108,7 @@ public class Old_CubeMovement : MonoBehaviour
 
 
     // Called by parent cube
-    public float StartMoving(Vector2 startRPos, Vector2 startRScl, Vector2 endRPos, Vector2 endRScl, float targetTime, ContainerCube targetParent, bool isExternal = false)
+    public float StartMoving(Vector2 startRPos, Vector2 startRScl, Vector2 endRPos, Vector2 endRScl, float targetTime, Old_ContainerCube targetParent, bool isExternal = false)
     {
         if (IsMoving || (selfCube.IsPlayer && IsCoolingDown)) return 0;
 
@@ -228,7 +228,7 @@ public class Old_CubeMovement : MonoBehaviour
             var previousEndRScl = endRScl;
 
             // Modify based on external parent
-            ContainerCube externalParent = null;
+            Old_ContainerCube externalParent = null;
 
             if (isExternal)
             {

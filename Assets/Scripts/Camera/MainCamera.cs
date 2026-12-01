@@ -19,11 +19,11 @@ public class MainCamera : MonoBehaviour
     [SerializeField] bool isHorizFlipped = false;
 
     [Header("Single Cube mode")]
-    [SerializeField] ContainerCube targetCube;
+    [SerializeField] Old_ContainerCube targetCube;
     [SerializeField] Rect renderRect;
     [SerializeField] bool renderParents = true; // Used for SingleCube mode
     [SerializeField] int numberOfParentsToTraverse = 3;
-    private ContainerCube previousTargetCube;
+    private Old_ContainerCube previousTargetCube;
     private bool isRenderFlipped = false;
 
     [Header("Multiple Cubes mode")]
@@ -45,7 +45,7 @@ public class MainCamera : MonoBehaviour
     public bool IsHorizFlipped { get => isHorizFlipped; set => isHorizFlipped = value; }
     public MainCameraRenderMode RenderMode { get => renderMode; }
     public float Exposure { get => exposure; set => exposure = value; }
-    public ContainerCube TargetCube { get => targetCube; }
+    public Old_ContainerCube TargetCube { get => targetCube; }
     public Rect RenderRect
     {
         get
@@ -143,9 +143,9 @@ public class MainCamera : MonoBehaviour
         {
             // Traverse through the target cube's parents
 
-            List<KeyValuePair<ContainerCube, Rect>> parentAndRects = new(); // This lists store all the parents and their rect
+            List<KeyValuePair<Old_ContainerCube, Rect>> parentAndRects = new(); // This lists store all the parents and their rect
 
-            ContainerCube currentCube = targetCube;
+            Old_ContainerCube currentCube = targetCube;
             Rect currentRect = TargetCubeRect;
             int parentCount = 0;
             parentAndRects.Add(new(currentCube, currentRect));
@@ -197,14 +197,14 @@ public class MainCamera : MonoBehaviour
 
             // Check if there are exposed edge -> render infinity background
             List<KeyValuePair<InfinityCube, Rect>> infinityCubes = new(); // This cube stores infinity cubes with there background recy\t
-            if (CubesManager.Instance != null &&
+            if (Old_CubesManager.Instance != null &&
                 exposedEdges.Count > 0)
             {
                 int infinityLevel = 1;
                 Rect targetCubeRect = parentAndRects[0].Value;
                 while (exposedEdges.Count > 0)
                 {
-                    var infinityCube = CubesManager.Instance.GetInfinityCube(parentAndRects[0].Key, infinityLevel);
+                    var infinityCube = Old_CubesManager.Instance.GetInfinityCube(parentAndRects[0].Key, infinityLevel);
                     if (infinityCube == null || infinityCube.Parent == null) break;
 
                     Vector3 oldRenderPos = targetCubeRect.position;
@@ -265,7 +265,7 @@ public class MainCamera : MonoBehaviour
         Old_RenderingUtils.OnRenderOnScreen();
     }
 
-    public void SetNewTargetCube(ContainerCube newTarget)
+    public void SetNewTargetCube(Old_ContainerCube newTarget)
     {
         if (newTarget == null || newTarget == this) return;
         targetCube = newTarget;
@@ -318,7 +318,7 @@ public class MainCamera : MonoBehaviour
         exposure = defaultExposure;
     }
 
-    public float GetIdealOrthographicSize(Rect renderPosition, ContainerCube target)
+    public float GetIdealOrthographicSize(Rect renderPosition, Old_ContainerCube target)
     {
         if (renderMode != MainCameraRenderMode.SingleCube) return mainCamera.orthographicSize;
         if (targetCube == null) return mainCamera.orthographicSize;

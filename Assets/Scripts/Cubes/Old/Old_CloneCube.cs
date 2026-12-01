@@ -1,10 +1,8 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 
-public class CloneCube : ContainerCube
+public class Old_CloneCube : Old_ContainerCube
 {
-    [SerializeField] protected ContainerCube mainContainerCube;
+    [SerializeField] protected Old_ContainerCube mainContainerCube;
     [SerializeField] protected float minChildCubePixelToRender = 10;
 
     public override void Init()

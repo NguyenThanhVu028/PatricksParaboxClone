@@ -9,7 +9,7 @@ public class CubeGrid : MyComponent
 
     }
 
-    public List<BaseCube> GetChildren(Func<BaseCube, bool> condition)
+    public List<BaseCube> GetChildren(Func<BaseCube, bool> condition = null)
     {
         return new();
     }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class InfinityCube : CloneCube
+public class InfinityCube : Old_CloneCube
 {
     public const int minLevel = 1;
     [Min(minLevel)]
@@ -8,7 +8,7 @@ public class InfinityCube : CloneCube
     [SerializeField] CustomTexture infinityTexture;
     [SerializeField] float infinityTextureHeightRatio = 0.5f;
 
-    public ContainerCube MainContainerCube { get => mainContainerCube; set => mainContainerCube = value; }
+    public Old_ContainerCube MainContainerCube { get => mainContainerCube; set => mainContainerCube = value; }
     public int Level { get => level; set => level = value; }
 
     public override void Init()

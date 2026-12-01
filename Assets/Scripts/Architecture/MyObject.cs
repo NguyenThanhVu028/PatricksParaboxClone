@@ -9,7 +9,7 @@ public abstract class MyObject
 
     protected string DebugPrefix
     {
-        get => GetType().ToString();
+        get => "[" + GetType().ToString() + "]";
     }
 
     public event Action OnEnable;
@@ -56,16 +56,19 @@ public abstract class MyObject
 
     protected virtual void SubscribeLifeCycle()
     {
-        Vux.Core.OnUpdate += OnUpdate;
-        Vux.Core.OnLateUpdate += OnLateUpdate;
-        Vux.Core.OnFixedUpdate += OnFixedUpdate;
+        // Vux.Core.OnUpdate += OnUpdate;
+        // Vux.Core.OnLateUpdate += OnLateUpdate;
+        // Vux.Core.OnFixedUpdate += OnFixedUpdate;
+        GlobalEventsHub.Instance.AddListener(GameEvent.Update, OnUpdate);
+        GlobalEventsHub.Instance.AddListener(GameEvent.LateUpdate, OnLateUpdate);
+        GlobalEventsHub.Instance.AddListener(GameEvent.FixedUpdate, OnFixedUpdate);
     }
 
     protected virtual void UnSubscribeLifeCycle()
     {
-        Vux.Core.OnUpdate -= OnUpdate;
-        Vux.Core.OnLateUpdate -= OnLateUpdate;
-        Vux.Core.OnFixedUpdate -= OnFixedUpdate;
+        GlobalEventsHub.Instance.RemoveListener(GameEvent.Update, OnUpdate);
+        GlobalEventsHub.Instance.RemoveListener(GameEvent.LateUpdate, OnLateUpdate);
+        GlobalEventsHub.Instance.RemoveListener(GameEvent.FixedUpdate, OnFixedUpdate);
     }
 
     public MyObject(bool isActive = true)
@@ -159,5 +162,10 @@ public abstract class MyObject
         }
 
         return result;
+    }
+
+    public void ReceiveEvent(GameEvent eventName, object value)
+    {
+        throw new NotImplementedException();
     }
 }

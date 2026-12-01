@@ -55,7 +55,7 @@ public class HistoryTranslator : MonoBehaviour
                 Debug.Log($"{historyEvent.TargetCube.Parent} removes {historyEvent.TargetCube}");
                 historyEvent.TargetCube.Parent.ChildGrid.RemoveChild(
                     (child) => child.Cube == historyEvent.TargetCube,
-                    (ref ContainerCube.ChildCubeDetails child) => { child.Cube = null; child.MovingDirection = GridDirection.None; }
+                    (ref Old_ContainerCube.ChildCubeDetails child) => { child.Cube = null; child.MovingDirection = GridDirection.None; }
                     );
             }
 

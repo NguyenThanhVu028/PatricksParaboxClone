@@ -51,10 +51,10 @@ public class EpsilonCubeEditor : Editor
 
     #endregion
 
-    ContainerCube targetEnterableCube;
+    Old_ContainerCube targetEnterableCube;
     private void OnEnable()
     {
-        targetEnterableCube = (ContainerCube)target;
+        targetEnterableCube = (Old_ContainerCube)target;
 
         cubeType = serializedObject.FindProperty("cubeType");
         colorPalette = serializedObject.FindProperty("colorPalette");
@@ -173,7 +173,7 @@ public class EpsilonCubeEditor : Editor
             }
             EditorGUILayout.EndHorizontal();
         }
-        
+
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("Epsilon Settings", EditorStyles.boldLabel);
         EditorGUILayout.PropertyField(level);

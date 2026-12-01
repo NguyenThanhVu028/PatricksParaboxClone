@@ -35,23 +35,23 @@ public class Old_PlayerButton : Old_TriggerButton
     protected override void OnActivated()
     {
 
-        if (GameManager.Instance != null) GameManager.Instance.AnnouncePlayerButtonActivated();
+        if (Old_GameManager.Instance != null) Old_GameManager.Instance.AnnouncePlayerButtonActivated();
         if (SoundsManager.Instance != null) SoundsManager.Instance.PlaySFX(buttonActivatedAudioID);
         base.OnActivated();
     }
 
     protected override void OnDeactivated()
     {
-        if (GameManager.Instance != null) GameManager.Instance.AnnouncePlayerButtonDeactivated();
+        if (Old_GameManager.Instance != null) Old_GameManager.Instance.AnnouncePlayerButtonDeactivated();
         if (SoundsManager.Instance != null) SoundsManager.Instance.PlaySFX(buttonDeactivatedAudioID);
         base.OnDeactivated();
     }
 
     public override void Init()
     {
-        if (GameManager.Instance != null)
+        if (Old_GameManager.Instance != null)
         {
-            GameManager.Instance.AssignPlayerButton();
+            Old_GameManager.Instance.AssignPlayerButton();
             hasAssignedToGameManager = true;
         }
 
@@ -60,9 +60,9 @@ public class Old_PlayerButton : Old_TriggerButton
 
     private void OnDisable()
     {
-        if (GameManager.Instance != null && hasAssignedToGameManager)
+        if (Old_GameManager.Instance != null && hasAssignedToGameManager)
         {
-            GameManager.Instance.UnAssignPlayerButton();
+            Old_GameManager.Instance.UnAssignPlayerButton();
             hasAssignedToGameManager = false;
         }
     }

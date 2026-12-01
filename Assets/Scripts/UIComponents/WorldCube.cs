@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class WorldCube : ContainerCube
+public class WorldCube : Old_ContainerCube
 {
     [SerializeField] string worldName = "";
     [SerializeField] List<WorldCube> dependentWorldCubes = new();
@@ -22,7 +22,7 @@ public class WorldCube : ContainerCube
         base.Init();
 
         int finishedCount = 0;
-        foreach(var childCube in childGrid.Children)
+        foreach (var childCube in childGrid.Children)
         {
             if (childCube.Cube == null || !(childCube.Cube is MapSelectionCube)) continue;
             if ((childCube.Cube as MapSelectionCube).HasFinished) finishedCount++;

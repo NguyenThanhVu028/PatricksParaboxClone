@@ -2,91 +2,175 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Data that holds all the relations between cubes
+// Other should only READ from CubeGrid and use RelationTree to modify the CubeGrid
 public class CubeRelationTree
 {
     private const string _debugPrefix = "[CubeRelationTree]";
 
-    private Dictionary<BaseCube, Relation> _relations;
+    private Dictionary<BaseCube, Relation> _relations = new();
 
-    public Relation GetRelation(BaseCube cube)
+    public void RegisterCube(BaseCube childCube)
     {
-        if (_relations.TryGetValue(cube, out var relation))
+        if (_relations.ContainsKey(childCube))
         {
-            return relation;
-        }
-        return default;
-    }
-
-    public void EstablishRelation(BaseCube parentCube, BaseCube childCube)
-    {
-        if (childCube == null)
-        {
-            Debug.LogWarning($"{_debugPrefix} Cannot establish relation on a null child cube!");
+            Debug.LogWarning($"{_debugPrefix} {childCube} already has a relation in the tree!");
             return;
         }
 
-
-        // Make sure both child cube and parent cube exist in the tree first!
-        if (!_relations.ContainsKey(childCube))
-        {
-            _relations.Add(childCube, new Relation(childCube, parentCube));
-        }
-
-        if (parentCube != null)
-        {
-            if (!_relations.ContainsKey(parentCube))
-            {
-                _relations.Add(parentCube, new(parentCube, null));
-            }
-        }
-
-        // Remove child cube from its current parent
-        var childCubeRelation = _relations[childCube];
-        if (childCubeRelation.ParentCube == parentCube)
-        {
-            return;
-        }
-        if (_relations.TryGetValue(childCubeRelation.ParentCube, out Relation currentParentRelation))
-        {
-            currentParentRelation.SelfGrid.RemoveChild(childCube);
-        }
-
-        // Establish new relation with the new parent
-        childCubeRelation.ParentCube = parentCube;
+        _relations.Add(childCube, new Relation(childCube));
     }
 
-    public BaseCube GetParent(BaseCube childCube)
+    public BaseCube FindParent(BaseCube cube)
     {
-        if (childCube == null || !_relations.TryGetValue(childCube, out Relation relation))
+        if (cube == null)
         {
+            Debug.LogWarning($"{_debugPrefix} Cannot find parent of null cube!");
+            return null;
+        }
+
+        if (!_relations.TryGetValue(cube, out var relation))
+        {
+            Debug.LogWarning($"{_debugPrefix} No relation of {cube} found!");
             return null;
         }
 
         return relation.ParentCube;
     }
 
-    public List<BaseCube> GetChildren(BaseCube parentCube, Func<BaseCube, bool> condition = null)
+    public List<BaseCube> FindChildCubes(BaseCube cube)
     {
-        var result = new List<BaseCube>();
-        if (parentCube == null || !_relations.TryGetValue(parentCube, out Relation relation))
+        if (cube == null)
         {
-            return result;
+            Debug.LogWarning($"{_debugPrefix} Cannot find child cubes of null cube!");
+            return null;
         }
 
-        return relation.SelfGrid?.GetChildren(condition);
+        if (!_relations.TryGetValue(cube, out var relation))
+        {
+            Debug.LogWarning($"{_debugPrefix} No relation of {cube} found!");
+            return null;
+        }
+
+        return relation.ChildCubes;
     }
 
+    public bool AddChildToParent(BaseCube parent, BaseCube child, int row, int col)
+    {
+        if (child == null)
+        {
+            Debug.LogWarning($"{_debugPrefix} Cannot add a null child!");
+            return false;
+        }
+
+        if (!_relations.TryGetValue(child, out var childRelation))
+        {
+            Debug.LogWarning($"{_debugPrefix} No relation of child: {child} found!");
+            return false;
+        }
+
+        if (childRelation.ParentCube == parent)
+        {
+            Debug.LogWarning($"{_debugPrefix} Trying to re-add child to its same parent");
+            return false;
+        }
+        ;
+
+        if (!_relations.TryGetValue(parent, out var parentRelation))
+        {
+            Debug.LogWarning($"{_debugPrefix} No relation of parent: {parent} found!");
+            return false;
+        }
+
+        // Remove this child from its current parent
+        RemoveFromParent(child);
+
+        // Add to the new parent
+        parentRelation.AddChild(child, row, col);
+        childRelation.ParentCube = parent;
+        return true;
+    }
+
+    public bool RemoveFromParent(BaseCube child)
+    {
+        if (!_relations.TryGetValue(child, out var childRelation))
+        {
+            Debug.Log($"{_debugPrefix} No relation of {child} found!");
+            return false;
+        }
+
+        if (childRelation.ParentCube == null)
+        {
+            return false;
+        }
+
+        if (_relations.TryGetValue(childRelation.ParentCube, out var parentRelation))
+        {
+            parentRelation.RemoveChild(child);
+        }
+
+        childRelation.ParentCube = null;
+        return true;
+    }
+
+    // Used for debug only
+    public void PrintTree()
+    {
+        foreach (var relation in _relations)
+        {
+            Debug.Log($"Cube: {relation.Key}");
+            Debug.Log($"Parent: {relation.Value.ParentCube}");
+            if (relation.Value.ChildCubes != null)
+            {
+                Debug.Log("ChildCubes:");
+                var childCubes = relation.Value.ChildCubes;
+                for (int i = 0; i < relation.Value.ChildCubes.Count; i++)
+                {
+                    Debug.Log($"Child {i + 1}: {childCubes[i]}");
+                }
+            }
+        }
+    }
 }
 
 public class Relation
 {
-    public BaseCube ParentCube;
-    public CubeGrid SelfGrid;
+    private CubeGrid _selfGrid;
+
+    public BaseCube ParentCube = null;
+
+    public List<BaseCube> OldChildCubes = new();
+
+    public List<BaseCube> ChildCubes
+    {
+        get
+        {
+            if (_selfGrid == null)
+            {
+                return null;
+            }
+
+            return _selfGrid.GetChildren();
+        }
+    }
 
     public Relation(BaseCube selfCube, BaseCube parentCube = null)
     {
         ParentCube = parentCube;
-        SelfGrid = selfCube.GetComponent<CubeGrid>();
+        _selfGrid = selfCube.GetComponent<CubeGrid>();
+    }
+
+    public void AddChild(BaseCube child, int row, int col)
+    {
+    }
+
+    public void RemoveChild(BaseCube child)
+    {
+        _selfGrid.RemoveChild(child);
+        OldChildCubes?.Add(child);
+    }
+
+    public void ClearOldChildCubes()
+    {
+        OldChildCubes?.Clear();
     }
 }

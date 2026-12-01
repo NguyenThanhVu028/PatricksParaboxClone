@@ -32,7 +32,7 @@ public class Old_Cube : MonoBehaviour
     [SerializeField] protected string mirrorEffectID = "Mirror";
     [SerializeField] protected List<string> surfaceEffectsAnimationIDs = new();
     [Header("Cube stats")]
-    [SerializeField] protected ContainerCube parent;
+    [SerializeField] protected Old_ContainerCube parent;
     [SerializeField] protected List<PreviousParentDetails> previousParents = new(); // Record self cube's previous parent to record history
     [SerializeField] protected Vector2 relativeScale = new(1, 1);
     [SerializeField] protected Vector2 relativePosition = new(0, 0);
@@ -41,7 +41,7 @@ public class Old_Cube : MonoBehaviour
     [SerializeField] protected UnityEvent onInit = new();
     [SerializeField] protected UnityEvent<Rect, float, float, Rect?> onFinishedDrawing = new();
 
-    protected Action<ContainerCube, ContainerCube> onParentChanged;
+    protected Action<Old_ContainerCube, Old_ContainerCube> onParentChanged;
     protected CustomTexture faceTexture;
     protected List<CustomTexture> surfaceEffects = new();
     protected MaterialPropertyBlock materialPropertyBlock;
@@ -80,7 +80,7 @@ public class Old_Cube : MonoBehaviour
     public bool EnableOcclusionCulling { get => enableOcclusionCulling; set => enableOcclusionCulling = value; }
 
     // Cube Stats
-    public ContainerCube Parent { get => parent; set { onParentChanged?.Invoke(parent, value); parent = value; } }
+    public Old_ContainerCube Parent { get => parent; set { onParentChanged?.Invoke(parent, value); parent = value; } }
     public List<PreviousParentDetails> PreviousParents { get => previousParents; set => previousParents = value; }
     public Vector2 RelativeScale { get => relativeScale; set => relativeScale = value; }
     public Vector2 RelativePosition { get => relativePosition; set => relativePosition = value; }
@@ -328,7 +328,7 @@ public class Old_Cube : MonoBehaviour
         if (PlayerInputsManager.Instance != null) PlayerInputsManager.Instance.GameplayInputs.ContinueUsingMovementInputs();
     }
 
-    public void RemovePreviousParent(ContainerCube cube)
+    public void RemovePreviousParent(Old_ContainerCube cube)
     {
         for (int i = previousParents.Count - 1; i >= 0; i--)
         {
@@ -351,7 +351,7 @@ public class Old_Cube : MonoBehaviour
         [Header("Rendering")]
         [SerializeField] protected bool isHorizFlipped = false;
         [Header("Cube stats")]
-        [SerializeField] protected ContainerCube parent;
+        [SerializeField] protected Old_ContainerCube parent;
         [SerializeField] protected Vector2 relativeScale = new(1, 1);
         [SerializeField] protected Vector2 relativePosition = new(0, 0);
 
@@ -362,7 +362,7 @@ public class Old_Cube : MonoBehaviour
 
         public bool IsHorizFlipped { get => isHorizFlipped; set => isHorizFlipped = value; }
 
-        public ContainerCube Parent { get => parent; set => parent = value; }
+        public Old_ContainerCube Parent { get => parent; set => parent = value; }
         public Vector2 RelativeScale { get => relativeScale; set => relativeScale = value; }
         public Vector2 RelativePosition { get => relativePosition; set => relativePosition = value; }
 
@@ -403,14 +403,14 @@ public class Old_Cube : MonoBehaviour
     public struct PreviousParentDetails
     {
         [SerializeField] private LayerDirection direction;
-        [SerializeField] private ContainerCube cube;
+        [SerializeField] private Old_ContainerCube cube;
         [SerializeField] private Vector2 relativePosition;
         [SerializeField] private Vector2 relativeScale;
         [SerializeField] private bool isHorizFlipped;
         [SerializeField] private bool useDefaultValues;
 
         public LayerDirection Direction { get => direction; set => direction = value; }
-        public ContainerCube Cube { get => cube; set => cube = value; }
+        public Old_ContainerCube Cube { get => cube; set => cube = value; }
         public Vector2 RelativePosition
         {
             get
@@ -451,7 +451,7 @@ public class Old_Cube : MonoBehaviour
             }
         }
         public bool UseDefaultValues { get => useDefaultValues; set => useDefaultValues = value; }
-        public PreviousParentDetails(LayerDirection direction, ContainerCube cube)
+        public PreviousParentDetails(LayerDirection direction, Old_ContainerCube cube)
         {
             this.cube = cube;
             this.direction = direction;
@@ -461,7 +461,7 @@ public class Old_Cube : MonoBehaviour
             useDefaultValues = true;
         }
 
-        public PreviousParentDetails(LayerDirection direction, ContainerCube cube, Vector2 relativePosition, Vector2 relativeScale, bool isHorizFlipped)
+        public PreviousParentDetails(LayerDirection direction, Old_ContainerCube cube, Vector2 relativePosition, Vector2 relativeScale, bool isHorizFlipped)
         {
             this.cube = cube;
             this.direction = direction;

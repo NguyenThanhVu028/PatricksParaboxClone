@@ -1,13 +1,13 @@
 using UnityEngine;
 
-public class VoidCube : ContainerCube
+public class VoidCube : Old_ContainerCube
 {
     public enum VoidType { Infinity, Epsilon }
     [Min(3)]
 
-    private ContainerCube mainCube;
+    private Old_ContainerCube mainCube;
 
-    public ContainerCube MainCube { get => mainCube; set => mainCube = value; }
+    public Old_ContainerCube MainCube { get => mainCube; set => mainCube = value; }
 
     public override void Init()
     {
@@ -42,7 +42,7 @@ public class VoidCube : ContainerCube
         DrawSurfaceEffects(position, priority, depth, exposure, scissorRect);
     }
 
-    public void SetCentralCube(ContainerCube cube)
+    public void SetCentralCube(Old_ContainerCube cube)
     {
         if (cube == null) return;
 

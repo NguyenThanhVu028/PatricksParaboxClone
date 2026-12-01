@@ -5,6 +5,8 @@ using UnityEngine;
 public class LevelDetails
 {
     private float _time;
+    private string _groupName;
+    private RecursiveCamera.CameraRenderMode _cameraMode;
     private List<CubeDetails> _cubeDetailsList = new();
 
     public float Time
@@ -12,6 +14,19 @@ public class LevelDetails
         get => _time;
         set => _time = value;
     }
+
+    public string GroupName
+    {
+        get => _groupName;
+        set => _groupName = value;
+    }
+
+    public RecursiveCamera.CameraRenderMode CamerMode
+    {
+        get => _cameraMode;
+        set => _cameraMode = value;
+    }
+
     public List<CubeDetails> CubeDetailsList
     {
         get => _cubeDetailsList;

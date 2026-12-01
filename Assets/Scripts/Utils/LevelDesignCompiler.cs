@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System;
 using UnityEngine;
 using System.IO;
-using System.Linq;
 
 public class LevelDesignCompiler
 {
@@ -15,12 +14,8 @@ public class LevelDesignCompiler
     private static bool _debugProcess = false;
     private static bool _debugWarnings = true;
 
-    public static LevelDetails CompileToLevelDetails(string filePath)
+    public static LevelDetails CompileToLevelDetailsFromPath(string filePath)
     {
-        ICommand currentCommand = null;
-        bool isSearchForCommand = false;
-        bool isCommenting = false;
-
         if (_debugProcess) Debug.Log($"{DEBUG_PREFIX} Begin compiling file at {filePath}");
 
         if (string.IsNullOrEmpty(filePath))
@@ -36,6 +31,27 @@ public class LevelDesignCompiler
         }
 
         string fileContent = File.ReadAllText(filePath);
+
+        return CompileToLevelDetails(fileContent);
+    }
+
+    public static LevelDetails CompileToLevelDetailsFromAsset(TextAsset textAsset)
+    {
+        if (textAsset == null)
+        {
+            if (_debugWarnings) Debug.LogWarning($"{DEBUG_PREFIX} Cannot compile from a null asset.");
+            return null;
+        }
+
+        return CompileToLevelDetails(textAsset.text);
+    }
+
+    public static LevelDetails CompileToLevelDetails(string fileContent)
+    {
+        ICommand currentCommand = null;
+        bool isSearchForCommand = false;
+        bool isCommenting = false;
+
         var tokens = StringUtils.ParseString(fileContent);
         if (tokens == null)
         {
@@ -135,7 +151,9 @@ public class LevelDesignCompiler
     {
         private enum LevelProperties
         {
-            TIME
+            TIME,
+            GROUP_NAME,
+            CAMERA_MODE
         }
 
         private const string DEBUG_PREFIX = "[LevelConfigCommand]";
@@ -209,6 +227,8 @@ public class LevelDesignCompiler
             return property switch
             {
                 LevelProperties.TIME => new SingleValueParser<float>(),
+                LevelProperties.GROUP_NAME => new SingleValueParser<string>(),
+                LevelProperties.CAMERA_MODE => new SingleValueParser<RecursiveCamera.CameraRenderMode>(),
                 _ => null,
             };
         }
@@ -226,6 +246,28 @@ public class LevelDesignCompiler
                     {
                         _levelDetails.Time = floatValue;
                         if (_debugProcess) Debug.Log($"Apply new value: {floatValue} for {_currentProperty}");
+                    }
+                    else
+                    {
+                        if (_debugWarnings) Debug.LogWarning($"Receive invalid value type for {_currentProperty}");
+                    }
+                    break;
+                case LevelProperties.GROUP_NAME:
+                    if (value is string groupName)
+                    {
+                        _levelDetails.GroupName = groupName;
+                        if (_debugProcess) Debug.Log($"Apply new value: {groupName} for {_currentProperty}");
+                    }
+                    else
+                    {
+                        if (_debugWarnings) Debug.LogWarning($"Receive invalid value type for {_currentProperty}");
+                    }
+                    break;
+                case LevelProperties.CAMERA_MODE:
+                    if (value is RecursiveCamera.CameraRenderMode cameraMode)
+                    {
+                        _levelDetails.CamerMode = cameraMode;
+                        if (_debugProcess) Debug.Log($"Apply new value: {cameraMode} for {_currentProperty}");
                     }
                     else
                     {

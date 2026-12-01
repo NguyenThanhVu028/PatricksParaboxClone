@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-[CustomEditor(typeof(CloneCube), true)]
+[CustomEditor(typeof(Old_CloneCube), true)]
 public class CloneCubeEditor : Editor
 {
     #region SerializedProperties
@@ -36,10 +36,10 @@ public class CloneCubeEditor : Editor
 
     #endregion
 
-    CloneCube targetEnterableCube;
+    Old_CloneCube targetEnterableCube;
     private void OnEnable()
     {
-        targetEnterableCube = (CloneCube)target;
+        targetEnterableCube = (Old_CloneCube)target;
 
         mainContainerCube = serializedObject.FindProperty("mainContainerCube");
         cubeType = serializedObject.FindProperty("cubeType");

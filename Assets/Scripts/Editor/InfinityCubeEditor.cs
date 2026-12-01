@@ -37,10 +37,10 @@ public class InfinityCubeEditor : Editor
 
     #endregion
 
-    CloneCube targetEnterableCube;
+    Old_CloneCube targetEnterableCube;
     private void OnEnable()
     {
-        targetEnterableCube = (CloneCube)target;
+        targetEnterableCube = (Old_CloneCube)target;
 
         mainContainerCube = serializedObject.FindProperty("mainContainerCube");
         cubeType = serializedObject.FindProperty("cubeType");

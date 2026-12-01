@@ -13,11 +13,11 @@ public class Old_NormalButton : Old_TriggerButton
             var targetCube = parent.ChildCubes[positionInParent.x, positionInParent.y];
             if (targetCube.Cube != null)
             {
-                if (!targetCube.Cube.IsPlayer && !(targetCube.Cube is WallCube) && !isActivated)
+                if (!targetCube.Cube.IsPlayer && !(targetCube.Cube is Old_WallCube) && !isActivated)
                 {
                     OnActivated();
                 }
-                if ((targetCube.Cube.IsPlayer || targetCube.Cube is WallCube) && isActivated)
+                if ((targetCube.Cube.IsPlayer || targetCube.Cube is Old_WallCube) && isActivated)
                 {
                     OnDeactivated();
                 }
@@ -34,25 +34,25 @@ public class Old_NormalButton : Old_TriggerButton
 
     protected override void OnActivated()
     {
-        if (GameManager.Instance != null)
-            GameManager.Instance.AnnounceNormalButtonActivated();
+        if (Old_GameManager.Instance != null)
+            Old_GameManager.Instance.AnnounceNormalButtonActivated();
         if (SoundsManager.Instance != null) SoundsManager.Instance.PlaySFX(buttonActivatedAudioID);
         base.OnActivated();
     }
 
     protected override void OnDeactivated()
     {
-        if (GameManager.Instance != null)
-            GameManager.Instance.AnnounceNormalButtonDeactivated();
+        if (Old_GameManager.Instance != null)
+            Old_GameManager.Instance.AnnounceNormalButtonDeactivated();
         if (SoundsManager.Instance != null) SoundsManager.Instance.PlaySFX(buttonDeactivatedAudioID);
         base.OnDeactivated();
     }
 
     public override void Init()
     {
-        if (GameManager.Instance != null)
+        if (Old_GameManager.Instance != null)
         {
-            GameManager.Instance.AssignNormalButton();
+            Old_GameManager.Instance.AssignNormalButton();
             hasAssignedToGameManager = true;
         }
 
@@ -61,9 +61,9 @@ public class Old_NormalButton : Old_TriggerButton
 
     private void OnDisable()
     {
-        if (GameManager.Instance != null && hasAssignedToGameManager)
+        if (Old_GameManager.Instance != null && hasAssignedToGameManager)
         {
-            GameManager.Instance.UnAssignNormalButton();
+            Old_GameManager.Instance.UnAssignNormalButton();
             hasAssignedToGameManager = false;
         }
     }

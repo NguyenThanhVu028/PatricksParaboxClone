@@ -1,114 +1,31 @@
-using System.Collections;
+using System;
 using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    private static GameManager instance = null;
-
-    [SerializeField] int playerButtonCount = 0;
-    [SerializeField] int normalButtonCount = 0;
-
-    [SerializeField] UnityEvent onPlayerButtonCountReached = new();
-    [SerializeField] UnityEvent onNormalButtonCountReached = new();
-
-    [SerializeField] float onLevelCompletedDelay = 1f;
-    [SerializeField] string nextLevelSceneName = "";
-
-    [SerializeField] string mapSelectionSceneName = "MapSelection";
-
-    [SerializeField] string winnerAudioID = "Winner";
-
-    private int activatedPlayerButtons = 0;
-    private int activatedNormalButtons = 0;
-
-    private Coroutine levelCompletedCoroutine = null;
-
-    public static GameManager Instance { get => instance; }
-    private void Awake()
-    {
-        if (instance != null && instance != this) Destroy(instance);
-        instance = this;
-    }
-
+    private MenuScene _menuManager = null;
+    private GameplayScene _gameplayManager = null;
     private void Start()
     {
-        if (SaveAndLoadManager.GeneralGameData != null)
-        {
-            SaveAndLoadManager.GameData gameData = SaveAndLoadManager.GeneralGameData;
-            if (gameData != null)
-            {
-                gameData.LastOpenedMapName = SceneManager.GetActiveScene().name;
-            }
-        }
+        _menuManager = new();
+        _gameplayManager = new();
+
+        RecursiveCamera.Instance.Init();
+        // Todo: MovementController.Instance.Init();
+
+        SceneEventsHub.Instance.AddListener(GameEvent.OpenNormalLevel, (Action<int>)HandleOpenNormalLevel);
+        SceneEventsHub.Instance.AddListener(GameEvent.OpenCustomLevel, (Action<string>)HandleOpenCustomLevel);
+
+
     }
 
-    private void Update()
+    private void HandleOpenNormalLevel(int levelCount)
     {
-        if ((playerButtonCount > 0 || normalButtonCount > 0) && activatedPlayerButtons >= playerButtonCount && activatedNormalButtons >= normalButtonCount)
-        {
-            if (levelCompletedCoroutine == null) levelCompletedCoroutine = StartCoroutine(LevelCompletedCoroutine());
-        }
-        else
-        {
-            if (levelCompletedCoroutine != null)
-            {
-                StopCoroutine(levelCompletedCoroutine);
-                levelCompletedCoroutine = null;
-            }
-        }
+
     }
 
-    public void ReturnToMapSelection()
+    private void HandleOpenCustomLevel(string levelName)
     {
-        SceneManager.LoadSceneAsync(mapSelectionSceneName);
-    }
-    public void OnQuitGame()
-    {
-        Application.Quit();
-    }
 
-    public void AssignPlayerButton() { playerButtonCount++; }
-    public void UnAssignPlayerButton() { if (playerButtonCount > 0) playerButtonCount--; }
-    public void AssignNormalButton() { normalButtonCount++; }
-    public void UnAssignNormalButton() { if (normalButtonCount > 0) normalButtonCount--; }
-
-    public void AnnouncePlayerButtonActivated()
-    {
-        if (activatedPlayerButtons >= playerButtonCount) return;
-        activatedPlayerButtons++;
-        if (activatedPlayerButtons >= playerButtonCount) onPlayerButtonCountReached.Invoke();
-    }
-    public void AnnouncePlayerButtonDeactivated()
-    {
-        if (activatedPlayerButtons <= 0) return;
-        activatedPlayerButtons--;
-    }
-    public void AnnounceNormalButtonActivated() 
-    {
-        if (activatedNormalButtons >= normalButtonCount) return;
-        activatedNormalButtons++;
-        if (activatedNormalButtons >= normalButtonCount) onNormalButtonCountReached.Invoke();
-    }
-    public void AnnounceNormalButtonDeactivated() {
-        if (activatedNormalButtons <= 0) return;
-        activatedNormalButtons--;
-    }
-
-    IEnumerator LevelCompletedCoroutine()
-    {
-        if (SoundsManager.Instance != null) SoundsManager.Instance.PlaySFX(winnerAudioID);
-        yield return new WaitForSeconds(onLevelCompletedDelay);
-        if (SaveAndLoadManager.GeneralGameData != null)
-        {
-            SaveAndLoadManager.GameData gameData = SaveAndLoadManager.GeneralGameData;
-            if (gameData != null)
-            {
-                gameData.AddFinishedMap(SceneManager.GetActiveScene().name);
-            }
-        }
-        if (!string.IsNullOrEmpty(nextLevelSceneName))
-            SceneManager.LoadSceneAsync(nextLevelSceneName);
     }
 }

@@ -1,23 +1,11 @@
+using System;
 using UnityEngine;
 
 public class GeneralTest : MonoBehaviour
 {
-    [SerializeField]
-    private int _testMultipleCubeCount = 1;
+    [SerializeField] private int _testMultipleCubeCount = 1;
 
-    [ContextMenu("Test Get Color Palette")]
-    public void TestGetColorPalette()
-    {
-        var colorPalette = ResourcesUtils.Load<ColorPalette>(ResourceType.ScriptableObjects, GameConfigs.MainColorPaletteName);
-        Debug.Log(colorPalette);
-    }
-
-    [ContextMenu("Test Get Mesh")]
-    public void TestGetMesh()
-    {
-        var mesh = ResourcesUtils.Load<Mesh>(ResourceType.Meshes, GameConfigs.MainMeshName);
-        Debug.Log(mesh);
-    }
+    [SerializeField] private int _testLevelInit = 1;
 
     [ContextMenu("Test Solid Cube")]
     public void TestSolidCube()
@@ -42,5 +30,39 @@ public class GeneralTest : MonoBehaviour
         // RecursiveCamera.Instance.AddCubeToRender(new SolidCube());
         // RecursiveCamera.Instance.AddCubeToRender(new SolidCube());
         RecursiveCamera.Instance.StartRendering();
+    }
+
+    [ContextMenu("Text Cube Initialization")]
+    public void TestInitializeCubes()
+    {
+        TextAsset levelAsset = LevelsUtils.GetLevel(_testLevelInit);
+        LevelDetails levelDetails = LevelDesignCompiler.CompileToLevelDetailsFromAsset(levelAsset);
+
+        CubesManager.New();
+        CubesManager.Instance.Init(levelDetails);
+
+        CubesManager.Instance.PrintAllCubes();
+        CubesManager.Instance.PrintRelations();
+    }
+
+    [ContextMenu("Test Listen Global Event")]
+    public void TestListenGlobalEvent()
+    {
+        Debug.Log($"Start listening for {GameEvent.PreRender}");
+        GlobalEventsHub.Instance.AddListener(GameEvent.PreRender, (Action)TestListener);
+        Debug.Log($"Start emitting {GameEvent.PreRender}");
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.PreRender);
+    }
+
+    public void TestListener()
+    {
+        Debug.Log("I am a global event listener");
+    }
+
+    [ContextMenu("Test Remove Global Event")]
+    public void TestRemoveGlobalEvent()
+    {
+        Debug.Log($"Start removing from {GameEvent.PreRender}");
+        GlobalEventsHub.Instance.RemoveListener(GameEvent.PreRender, (Action)TestListener);
     }
 }

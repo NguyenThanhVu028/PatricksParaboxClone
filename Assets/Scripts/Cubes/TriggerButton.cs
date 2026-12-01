@@ -1,6 +1,7 @@
+using System;
 using UnityEngine;
 
-public class TriggerButton : BaseCube, IEventListener
+public class TriggerButton : BaseCube
 {
     protected BaseCube _triggerCube;
 
@@ -17,27 +18,8 @@ public class TriggerButton : BaseCube, IEventListener
 
         // Dont have to remove when destroyed since the event hubs already clear invalid listeners
         // Detect cubes only when receives the events, dont have to check every single frame
-        SceneEventsHub.Instance.AddListener(this, GameEvent.CubeStay);
-        SceneEventsHub.Instance.AddListener(this, GameEvent.CubeStartMove);
-    }
-
-    public void ReceiveEvent(GameEvent eventName, object value)
-    {
-        switch (eventName)
-        {
-            case GameEvent.CubeStartMove:
-                if (value is CubeStartMoveEventParam cubeStartMoveEventParam)
-                {
-                    HandleCubeStartMove(cubeStartMoveEventParam.Cube);
-                }
-                break;
-            case GameEvent.CubeStay:
-                if (value is CubeStayEventParam cubeStayEventParam)
-                {
-                    HandleCubeStay(cubeStayEventParam.Cube);
-                }
-                break;
-        }
+        SceneEventsHub.Instance.AddListener(GameEvent.CubeStay, (Action<BaseCube>)HandleCubeStay);
+        SceneEventsHub.Instance.AddListener(GameEvent.CubeStartMove, (Action<BaseCube>)HandleCubeStartMove);
     }
 
     protected virtual void HandleCubeStay(BaseCube baseCube)

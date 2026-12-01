@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class WallCube : Old_Cube
+public class Old_WallCube : Old_Cube
 {
     [SerializeField] int wallSubdivision = 2;
     [SerializeField] Texture2D[,] cubeTex;
@@ -32,7 +32,7 @@ public class WallCube : Old_Cube
         }
     }
 
-    protected void OnParentChanged(ContainerCube previousParent, ContainerCube newParent)
+    protected void OnParentChanged(Old_ContainerCube previousParent, Old_ContainerCube newParent)
     {
         if (previousParent != null) previousParent.CalculateStaticTextures();
         if (newParent != null)

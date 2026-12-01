@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Events;
 
-[CustomEditor(typeof(ContainerCube), true)]
+[CustomEditor(typeof(Old_ContainerCube), true)]
 public class ContainerCubeEditor : Editor
 {
     #region SerializedProperties
@@ -46,10 +46,10 @@ public class ContainerCubeEditor : Editor
 
     #endregion
 
-    ContainerCube targetEnterableCube;
+    Old_ContainerCube targetEnterableCube;
     private void OnEnable()
     {
-        targetEnterableCube = (ContainerCube)target;
+        targetEnterableCube = (Old_ContainerCube)target;
 
         cubeType = serializedObject.FindProperty("cubeType");
         colorPalette = serializedObject.FindProperty("colorPalette");
@@ -140,7 +140,7 @@ public class ContainerCubeEditor : Editor
             EditorUtility.SetDirty(targetEnterableCube);
         }
         EditorGUILayout.LabelField("Cubes Init Details Grid: ");
-        for(int row = 0; row < targetEnterableCube.Tiling.x; row++)
+        for (int row = 0; row < targetEnterableCube.Tiling.x; row++)
         {
             EditorGUILayout.BeginHorizontal();
             // Row headers
@@ -156,7 +156,7 @@ public class ContainerCubeEditor : Editor
                 if (childCubeInitDetail == null) continue;
                 EditorGUILayout.BeginVertical();
                 childCubeInitDetail.CubeID = EditorGUILayout.IntField(childCubeInitDetail.CubeID, GUILayout.Width(30));
-                childCubeInitDetail.IsPlayer= EditorGUILayout.Toggle(childCubeInitDetail.IsPlayer, GUILayout.Width(30));
+                childCubeInitDetail.IsPlayer = EditorGUILayout.Toggle(childCubeInitDetail.IsPlayer, GUILayout.Width(30));
                 childCubeInitDetail.CanBePlayer = EditorGUILayout.Toggle(childCubeInitDetail.CanBePlayer, GUILayout.Width(30));
                 EditorGUILayout.EndVertical();
             }

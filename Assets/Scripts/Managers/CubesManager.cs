@@ -1,123 +1,191 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-public class CubesManager : MonoBehaviour
+public class CubesManager
 {
-    private static CubesManager instance = null;
-    [SerializeField] VoidCube voidCubePrefab;
-    [SerializeField] InfinityCube infinityCubePrefab;
-    [SerializeField] EpsilonCube epsilonCubePrefab;
+    private const string _debugPrefix = "[CubesManager]";
 
-    [SerializeField] List<CubePrefabDetails> allCubes = new();
+    private static CubesManager _instance = null;
+    private CubeRelationTree _relationTree = null;
+    private Dictionary<string, BaseCube> _cubesIDs = new(); // Only used when init for cubes with ID and by RecursiveCamera
 
-    private List<VoidCube> voidCubes = new();
-    private List<InfinityCube> infinityCubes = new();
-    private List<EpsilonCube> epsilonCubes = new();
-
-    public static CubesManager Instance { get => instance; }
-
-    public List<CubePrefabDetails> AllCubes { get => allCubes; }
-
-    private void OnEnable()
+    public static CubesManager Instance
     {
-        if (instance != null && instance != this)
-        {
-            Destroy(instance);
-        }
-        instance = this;
+        get => _instance;
     }
 
-    private void Start()
+    public CubeRelationTree RelationTree
     {
-        PlayerInputsManager playerInputsManager = PlayerInputsManager.Instance;
-        if (playerInputsManager != null)
-        {
-            playerInputsManager.GameplayInputs.OnResetEvent.AddListener(OnReset);
-        }
-
-        foreach (var cube in allCubes)
-        {
-            if (cube == null || cube.Cube == null || !cube.Cube.isActiveAndEnabled) continue;
-            if (cube.Cube is VoidCube) voidCubes.Add(cube.Cube as VoidCube);
-            else if (cube.Cube is InfinityCube) infinityCubes.Add(cube.Cube as InfinityCube);
-            else if (cube.Cube is EpsilonCube) epsilonCubes.Add(cube.Cube as EpsilonCube);
-        }
+        get => _relationTree;
     }
 
-    public Old_Cube GetCube(int id)
+    public static void New()
     {
-        foreach (var cube in allCubes)
+        _instance = new();
+    }
+
+    public static void Clear()
+    {
+        _instance = null;
+    }
+
+    public void Init(LevelDetails levelDetails)
+    {
+        if (levelDetails == null)
         {
-            if (cube == null) continue;
-            if (cube.ID == id)
+            Debug.LogWarning($"{_debugPrefix} Cannot init with a null LevelDetails!");
+            return;
+        }
+
+        ClearData();
+
+        _relationTree = new CubeRelationTree();
+
+        SceneEventsHub.Instance.InvokeEvent(GameEvent.CubesInitStarts);
+
+        // Init cubes with ids
+        foreach (var cubeDetails in levelDetails.CubeDetailsList)
+        {
+            if (Enum.TryParse<CubeType>(cubeDetails.CubeID, out var cubeType))
             {
-                if (cube.Cube == null) return null;
-                if (cube.Cube.NeedInstantiating)
-                    return Instantiate(cube.Cube);
-                else return cube.Cube;
+                Debug.LogWarning($"{_debugPrefix} Cube ID: {cubeDetails.CubeID} should not be a CubeType!");
+                continue;
+            }
+
+            if (_cubesIDs.ContainsKey(cubeDetails.CubeID))
+            {
+                Debug.LogWarning($"{_debugPrefix} Cube with ID: {cubeDetails.CubeGrid} is being init twice!");
+                continue;
+            }
+
+            BaseCube newCube = CreateCube(cubeDetails.CubeType);
+
+            if (newCube == null)
+            {
+                Debug.LogWarning($"{_debugPrefix} Cannot init cube with ID: {cubeDetails.CubeID}");
+                continue;
+            }
+
+            newCube.Init(cubeDetails);
+            _cubesIDs.Add(cubeDetails.CubeID, newCube);
+            _relationTree.RegisterCube(newCube); // Add an empty relation for this new cube
+        }
+
+        // Init relation between cubes, check for cubes containing other cubes
+        foreach (var cubeDetails in levelDetails.CubeDetailsList)
+        {
+            if (!_cubesIDs.TryGetValue(cubeDetails.CubeID, out var parentCube) || cubeDetails.CubeGrid == null || cubeDetails.CubeGrid.Count == 0)
+            {
+                continue;
+            }
+
+            for (int row = 0; row < cubeDetails.CubeGrid.Count; row++)
+            {
+                for (int col = 0; col < cubeDetails.CubeGrid[row].Count; col++)
+                {
+                    BaseCube childCube = null;
+                    if (Enum.TryParse<CubeType>(cubeDetails.CubeGrid[row][col], out var cubeType))
+                    {
+                        childCube = CreateCube(cubeType);
+                    }
+                    else
+                    {
+                        _cubesIDs.TryGetValue(cubeDetails.CubeGrid[row][col], out childCube);
+                    }
+
+                    if (childCube == null)
+                    {
+                        continue;
+                    }
+
+                    _relationTree.AddChildToParent(parentCube, childCube, row, col);
+                }
             }
         }
+
+        SceneEventsHub.Instance.InvokeEvent(GameEvent.CubesInitEnds);
+    }
+
+    public BaseCube FindCube(string ID)
+    {
+        if (!_cubesIDs.TryGetValue(ID, out var result))
+        {
+            return null;
+        }
+
+        return result;
+    }
+
+    public BaseCube FindCube(Func<BaseCube, bool> condition)
+    {
+        foreach (var cubeID in _cubesIDs)
+        {
+            if (condition.Invoke(cubeID.Value))
+            {
+                return cubeID.Value;
+            }
+        }
+
         return null;
     }
 
-    public InfinityCube GetInfinityCube(ContainerCube mainContainer, int level)
+    public List<BaseCube> FindCubes(Func<BaseCube, bool> condition)
     {
-        foreach (var cube in infinityCubes)
+        List<BaseCube> result = new();
+        foreach (var cubeID in _cubesIDs)
         {
-            if (cube == null) continue;
-            if (cube.MainContainerCube == mainContainer && cube.Level == level)
+            if (condition.Invoke(cubeID.Value))
             {
-                return cube;
+                result.Add(cubeID.Value);
             }
         }
-        if (infinityCubePrefab == null || voidCubePrefab == null) return null;
-        var newInfinityCube = Instantiate(infinityCubePrefab);
-        newInfinityCube.Level = level;
-        newInfinityCube.MainContainerCube = mainContainer;
-        var newVoid = Instantiate(voidCubePrefab);
-        newVoid.Init();
-        newVoid.SetCentralCube(newInfinityCube);
-        infinityCubes.Add(newInfinityCube);
-        return newInfinityCube;
+
+        return result;
     }
 
-    public EpsilonCube GetEpsilonCube(ContainerCube mainContainer, int level)
+    public void ClearData()
     {
-        foreach (var cube in epsilonCubes)
+        _relationTree = null;
+        _cubesIDs = new();
+    }
+
+    // Used for debug only
+    public void PrintAllCubes()
+    {
+        Debug.Log("Cubes with ID: ");
+        foreach (var cube in _cubesIDs)
         {
-            if (cube == null) continue;
-            if (cube.MainContainerCube == mainContainer && cube.Level == level)
-            {
-                return cube;
-            }
+            Debug.Log($"CubeID: {cube.Key}, Cube: {cube.Value}");
         }
-        if (epsilonCubePrefab == null || voidCubePrefab == null) return null;
-        var newEpsilonCube = Instantiate(epsilonCubePrefab);
-        newEpsilonCube.Level = level;
-        newEpsilonCube.MainContainerCube = mainContainer;
-        newEpsilonCube.IsEnterable = false;
-        var newVoid = Instantiate(voidCubePrefab);
-        newVoid.Init();
-        newVoid.SetCentralCube(newEpsilonCube);
-        epsilonCubes.Add(newEpsilonCube);
-        return newEpsilonCube;
     }
 
-    public void OnReset()
+    // Used for debug only
+    public void PrintRelations()
     {
-        SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
+        _relationTree?.PrintTree();
     }
-}
 
-[Serializable]
-public class CubePrefabDetails
-{
-    [Min(1)]
-    [SerializeField] int id = 1;
-    [SerializeField] Old_Cube cube;
+    private BaseCube CreateCube(CubeType cubeType)
+    {
+        BaseCube newCube = null;
+        switch (cubeType)
+        {
+            case CubeType.Solid:
+                newCube = new SolidCube();
+                break;
+            case CubeType.Container:
+                break;
+            case CubeType.Clone:
+                break;
+            case CubeType.PlayerButton:
+                newCube = new PlayerButton();
+                break;
+            case CubeType.NormalButton:
+                break;
+        }
 
-    public int ID { get => id; }
-    public Old_Cube Cube { get => cube; }
+        return newCube;
+    }
+
 }

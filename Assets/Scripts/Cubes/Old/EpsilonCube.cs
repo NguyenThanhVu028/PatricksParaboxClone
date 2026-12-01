@@ -1,15 +1,15 @@
 using UnityEngine;
 
-public class EpsilonCube : ContainerCube
+public class EpsilonCube : Old_ContainerCube
 {
     public const int minLevel = 1;
-    [SerializeField] ContainerCube mainContainerCube;
+    [SerializeField] Old_ContainerCube mainContainerCube;
     [Min(minLevel)]
     [SerializeField] int level = 1;
     [SerializeField] CustomTexture epsilonTexture;
     [SerializeField] float epsilonTextureHeightRatio = 0.5f;
 
-    public ContainerCube MainContainerCube { get => mainContainerCube; set => mainContainerCube = value; }
+    public Old_ContainerCube MainContainerCube { get => mainContainerCube; set => mainContainerCube = value; }
     public int Level { get => level; set => level = value; }
 
     public override void DrawSurfaceEffects(Rect position, int priority, float depth, float exposure, Rect? scissorRect)

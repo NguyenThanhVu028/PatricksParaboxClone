@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class ContainerCube : Old_Cube
+public class Old_ContainerCube : Old_Cube
 {
     public const float floorDepthOffset = 0f;
     public const float wallDepthOffset = 0f;
@@ -116,7 +116,7 @@ public class ContainerCube : Old_Cube
     }
     private void InitChildCubes()
     {
-        CubesManager cubesManager = CubesManager.Instance;
+        Old_CubesManager cubesManager = Old_CubesManager.Instance;
         if (cubesManager == null) { Debug.LogWarning("No cubes manager is found in this scene to spawn cubes!"); return; }
 
         // Init cubes
@@ -173,8 +173,8 @@ public class ContainerCube : Old_Cube
             for (int cubesGridColumn = 0; cubesGridColumn < childGrid.Children.GetLength(1); cubesGridColumn++)
             {
                 if (childGrid.Children[cubesGridRow, cubesGridColumn].Cube == null) continue;
-                if (childGrid.Children[cubesGridRow, cubesGridColumn].Cube is not WallCube) continue;
-                (childGrid.Children[cubesGridRow, cubesGridColumn].Cube as WallCube).SetSubdivision(wallSubdivision);
+                if (childGrid.Children[cubesGridRow, cubesGridColumn].Cube is not Old_WallCube) continue;
+                (childGrid.Children[cubesGridRow, cubesGridColumn].Cube as Old_WallCube).SetSubdivision(wallSubdivision);
                 for (int subdivisionRow = 0; subdivisionRow < wallSubdivision; subdivisionRow++)
                 {
                     for (int subDivisionColumn = 0; subDivisionColumn < wallSubdivision; subDivisionColumn++)
@@ -186,7 +186,7 @@ public class ContainerCube : Old_Cube
                         // If this wall cube is or can be a player -> only calculate texture without drawing on RT
                         if (childGrid.Children[cubesGridRow, cubesGridColumn].Cube.CanBePlayer || childGrid.Children[cubesGridRow, cubesGridColumn].Cube.IsPlayer)
                         {
-                            (childGrid.Children[cubesGridRow, cubesGridColumn].Cube as WallCube).SetTexture(wallTex, subdivisionRow, subDivisionColumn);
+                            (childGrid.Children[cubesGridRow, cubesGridColumn].Cube as Old_WallCube).SetTexture(wallTex, subdivisionRow, subDivisionColumn);
                             continue;
                         }
 
@@ -218,7 +218,7 @@ public class ContainerCube : Old_Cube
         {
             for (int cubesGridColumn = 0; cubesGridColumn < childGrid.Children.GetLength(1); cubesGridColumn++)
             {
-                if (!(childGrid.Children[cubesGridRow, cubesGridColumn].Cube is WallCube)) continue;
+                if (!(childGrid.Children[cubesGridRow, cubesGridColumn].Cube is Old_WallCube)) continue;
 
                 for (int subdivisionRow = 0; subdivisionRow < wallSubdivision; subdivisionRow++)
                 {
@@ -373,7 +373,7 @@ public class ContainerCube : Old_Cube
         foreach (var childCube in childGrid.Children)
         {
             if (childCube.Cube == null || cullingCubesAll.Contains(childCube.Cube) || (cullingCubesOne != null && cullingCubesOne.Contains(childCube.Cube))) continue;
-            if (childCube.Cube is WallCube) // Ignore walls that aren't or can't potentially be a player
+            if (childCube.Cube is Old_WallCube) // Ignore walls that aren't or can't potentially be a player
             {
                 if (!(childCube.Cube.CanBePlayer || childCube.Cube.IsPlayer)) continue;
             }
@@ -545,9 +545,9 @@ public class ContainerCube : Old_Cube
             else if (entriesLoopCount >= 3)
             {
                 if (useDebug) Debug.Log($"{requestedCube.name} is in infinite entries!");
-                if (CubesManager.Instance == null || requestedCube.PreviousParents.Count < 2) return 0;
+                if (Old_CubesManager.Instance == null || requestedCube.PreviousParents.Count < 2) return 0;
                 int epsilonLevel = (foundEpsilonCube != null) ? foundEpsilonCube.Level + 1 : EpsilonCube.minLevel;
-                var epsilonCube = CubesManager.Instance.GetEpsilonCube(this, epsilonLevel);
+                var epsilonCube = Old_CubesManager.Instance.GetEpsilonCube(this, epsilonLevel);
                 if (epsilonCube != null)
                 {
                     return epsilonCube.RequestToMove(requestedCube, direction, true, specialMove);
@@ -656,7 +656,7 @@ public class ContainerCube : Old_Cube
         }
 
         // If that blockage cube has not been moved -> Let the requested cube try to enter it
-        if (childGrid.Children[requestedPosition.x, requestedPosition.y].Cube != null && childGrid.Children[requestedPosition.x, requestedPosition.y].Cube is ContainerCube enterableCube)
+        if (childGrid.Children[requestedPosition.x, requestedPosition.y].Cube != null && childGrid.Children[requestedPosition.x, requestedPosition.y].Cube is Old_ContainerCube enterableCube)
         {
             var tempTargetTime = TryLetRequestedCubeEnterBlockageCube(cRPos, cRScl, enterableCube, requestedCube, direction);
             if (tempTargetTime > 0)
@@ -667,7 +667,7 @@ public class ContainerCube : Old_Cube
         }
 
         // If the requested cube cannot move the blockage cube nor enter it -> Try to let the blockage cube enter the requested cube instead
-        if (childGrid.Children[requestedPosition.x, requestedPosition.y].Cube != null && requestedCube is ContainerCube enterable)
+        if (childGrid.Children[requestedPosition.x, requestedPosition.y].Cube != null && requestedCube is Old_ContainerCube enterable)
         {
             Old_Cube blockageCube = childGrid.Children[requestedPosition.x, requestedPosition.y].Cube;
             childGrid.Children[requestedPosition.x, requestedPosition.y].Cube = null;
@@ -712,9 +712,9 @@ public class ContainerCube : Old_Cube
     private float TakeRequestedCubeToInfinityCube(Old_Cube requestedCube, InfinityCube previousInfinityCube, GridDirection direction, bool external, bool specialMove)
     {
         if (useDebug) Debug.Log($"{requestedCube.name} is in infinite exits!");
-        if (CubesManager.Instance == null) return 0;
+        if (Old_CubesManager.Instance == null) return 0;
         int infinityLevel = (previousInfinityCube != null) ? previousInfinityCube.Level + 1 : InfinityCube.minLevel;
-        var infinityCube = CubesManager.Instance.GetInfinityCube(requestedCube.Parent, infinityLevel);
+        var infinityCube = Old_CubesManager.Instance.GetInfinityCube(requestedCube.Parent, infinityLevel);
         if (infinityCube != null)
         {
             return infinityCube.RequestToMove(requestedCube, direction, true, specialMove);
@@ -820,7 +820,7 @@ public class ContainerCube : Old_Cube
         return 0;
     }
 
-    private float TryLetRequestedCubeEnterBlockageCube(Vector2 requestedCubeRPos, Vector2 requestedCubeRScl, ContainerCube blockageCube, Old_Cube requestedCube, GridDirection direction)
+    private float TryLetRequestedCubeEnterBlockageCube(Vector2 requestedCubeRPos, Vector2 requestedCubeRScl, Old_ContainerCube blockageCube, Old_Cube requestedCube, GridDirection direction)
     {
         Vector2 childCubeRPosToBlockageCube = RelativityUtils.SRPosFromSameParent(blockageCube.RelativePosition, blockageCube.RelativeScale, requestedCubeRPos);
         Vector2 childCubeRSclToBlockageCube = RelativityUtils.SRSclFromSameParent(blockageCube.RelativeScale, requestedCubeRScl);
@@ -834,7 +834,7 @@ public class ContainerCube : Old_Cube
         return 0;
     }
 
-    private float TryLetBlockageCubeEnterRequestedCube(Old_Cube blockageCube, ContainerCube requestedCube, Vector2 requestedCubeRPos, Vector2 requestedCubeRScl, GridDirection direction)
+    private float TryLetBlockageCubeEnterRequestedCube(Old_Cube blockageCube, Old_ContainerCube requestedCube, Vector2 requestedCubeRPos, Vector2 requestedCubeRScl, GridDirection direction)
     {
         if (useDebug) Debug.Log($"Try to let {blockageCube.name} enter {requestedCube.name}");
 
@@ -911,7 +911,7 @@ public class ContainerCube : Old_Cube
         public override void CopyProperties(Old_Cube cubeToCopy)
         {
             base.CopyProperties(cubeToCopy);
-            if (cubeToCopy is ContainerCube containerCube)
+            if (cubeToCopy is Old_ContainerCube containerCube)
             {
                 isEnterable = containerCube.isEnterable;
                 isLeavable = containerCube.isLeavable;

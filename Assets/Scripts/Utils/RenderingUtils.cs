@@ -11,6 +11,8 @@ public static class RenderingUtils
     public static readonly int BorderHighlightColorID = Shader.PropertyToID("_BorderHighlightColor");
     public static readonly int ExposureID = Shader.PropertyToID("_Exposure");
 
+    public static float GlobalExposure = 0.0f;
+
     public static void RenderMesh(RenderRequestData renderRequestData)
     {
         // If occulusionCulling is on, then the texture won't be rendered outside of camera's view
@@ -19,7 +21,7 @@ public static class RenderingUtils
         MaterialPropertyBlock matProps = new();
         matProps.SetTexture(MainTexID, renderRequestData.Texture);
         matProps.SetColor(ColorID, renderRequestData.Color);
-        matProps.SetFloat(ExposureID, renderRequestData.Exposure);
+        matProps.SetFloat(ExposureID, renderRequestData.Exposure * GlobalExposure);
         if (renderRequestData.Rect.size.x < 0) matProps.SetFloat(IsHorizFlippedID, 1);
         else matProps.SetFloat(IsHorizFlippedID, 0);
 

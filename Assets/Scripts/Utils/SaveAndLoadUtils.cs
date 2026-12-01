@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class SaveAndLoadUtils
 {
-    private const string DEBUG_PREFIX = "[SaveAndLoadUtils]";
-    private static string _saveDirectory;
+    private const string _debugPrefix = "[SaveAndLoadUtils]";
+    private static string _saveDirectory = "SaveFiles";
     private static string _saveFileName = "GameData";
 
     public static event Action OnSaveGameData;
@@ -21,7 +21,7 @@ public class SaveAndLoadUtils
     {
         if (!Directory.Exists(path))
         {
-            Debug.LogError($"{DEBUG_PREFIX} Trying to set an invalid save directory!");
+            Debug.LogError($"{_debugPrefix} Trying to set an invalid save directory!");
             return;
         }
         _saveDirectory = path;
@@ -38,7 +38,7 @@ public class SaveAndLoadUtils
 
         if (_gameData == null)
         {
-            Debug.LogError($"{DEBUG_PREFIX} Game data is null! Cannot Save!");
+            Debug.LogError($"{_debugPrefix} Game data is null! Cannot Save!");
             return;
         }
 
@@ -54,7 +54,7 @@ public class SaveAndLoadUtils
         }
         catch (Exception e)
         {
-            Debug.LogError($"{DEBUG_PREFIX} Can't save game data! Error: " + e.Message);
+            Debug.LogError($"{_debugPrefix} Can't save game data! Error: " + e.Message);
         }
     }
 
@@ -81,9 +81,14 @@ public class SaveAndLoadUtils
             _gameData = JsonUtility.FromJson<GameData>(gameDataString);
             if (_gameData == null)
             {
-                Debug.LogWarning($"{DEBUG_PREFIX} Failed to load game data!");
+                Debug.LogWarning($"{_debugPrefix} Failed to load game data!");
                 _gameData = new();
             }
         }
+    }
+
+    public static void ClearData()
+    {
+        _gameData?.Reset();
     }
 }

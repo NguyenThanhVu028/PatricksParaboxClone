@@ -11,7 +11,7 @@ public class TestLevelDesignCompiler : MonoBehaviour
             "Scripts/Testing/DemoLevelDesign.txt"
         );
 
-        LevelDetails newLevelDetails = LevelDesignCompiler.CompileToLevelDetails(_filePath);
+        LevelDetails newLevelDetails = LevelDesignCompiler.CompileToLevelDetailsFromPath(_filePath);
         newLevelDetails?.LogProperties();
     }
 
