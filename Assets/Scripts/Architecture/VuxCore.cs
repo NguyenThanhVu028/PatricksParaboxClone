@@ -1,32 +1,9 @@
-using System;
 using UnityEngine;
 
-public class Vux : MonoBehaviour
+public class VuxCore : MonoBehaviour
 {
-    private static Vux _core = null;
-
-    public static Vux Core
-    {
-        get => _core;
-    }
-
-
-    // Game Life Cycle
-    // public event Action<float> OnUpdate;
-    // public event Action<float> OnLateUpdate;
-    // public event Action<float> OnFixedUpdate;
-    // public event Action OnPreRender;
-    // public event Action OnRender;
-
     private void Awake()
     {
-        if (_core != null && _core != this)
-        {
-            Destroy(this);
-            return;
-        }
-
-        _core = this;
         DontDestroyOnLoad(this);
     }
 

@@ -9,7 +9,6 @@ public class BootScene : MonoBehaviour
 
     private void Start()
     {
-        CubesManager.New();
         RecursiveCamera.New();
         // CubeMovementManager.New();
 

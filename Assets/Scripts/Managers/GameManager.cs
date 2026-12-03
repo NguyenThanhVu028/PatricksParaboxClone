@@ -3,12 +3,13 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
-    private MenuScene _menuManager = null;
-    private GameplayScene _gameplayManager = null;
+    private const string _debugPrefix = "[GameManager]";
+    private MenuScene _menuScene = null;
+    private GameplayScene _gameplayScene = null;
     private void Start()
     {
-        _menuManager = new();
-        _gameplayManager = new();
+        _menuScene = new();
+        _gameplayScene = new();
 
         RecursiveCamera.Instance.Init();
         // Todo: MovementController.Instance.Init();
@@ -16,16 +17,18 @@ public class GameManager : MonoBehaviour
         SceneEventsHub.Instance.AddListener(GameEvent.OpenNormalLevel, (Action<int>)HandleOpenNormalLevel);
         SceneEventsHub.Instance.AddListener(GameEvent.OpenCustomLevel, (Action<string>)HandleOpenCustomLevel);
 
-
+        _menuScene.Activate(false);
     }
 
     private void HandleOpenNormalLevel(int levelCount)
     {
-
+        _menuScene.Deactivate();
+        _gameplayScene.Activate(levelCount);
     }
 
     private void HandleOpenCustomLevel(string levelName)
     {
-
+        _menuScene.Deactivate();
+        _gameplayScene.Activate(levelName);
     }
 }

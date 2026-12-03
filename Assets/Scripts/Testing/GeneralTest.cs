@@ -32,17 +32,19 @@ public class GeneralTest : MonoBehaviour
         RecursiveCamera.Instance.StartRendering();
     }
 
-    [ContextMenu("Text Cube Initialization")]
+    [ContextMenu("Test Cube Initialization")]
     public void TestInitializeCubes()
     {
         TextAsset levelAsset = LevelsUtils.GetLevel(_testLevelInit);
         LevelDetails levelDetails = LevelDesignCompiler.CompileToLevelDetailsFromAsset(levelAsset);
 
-        CubesManager.New();
-        CubesManager.Instance.Init(levelDetails);
+        SceneEventsHub.Instance.AddListener(GameEvent.CubesInitEnds, (Action<CubesInitializer.CubesInitResult>)ReceiveCubeInitEnds);
+        CubesInitializer.InitCubesAndRelations(levelDetails);
+    }
 
-        CubesManager.Instance.PrintAllCubes();
-        CubesManager.Instance.PrintRelations();
+    private void ReceiveCubeInitEnds(CubesInitializer.CubesInitResult cubesInitResult)
+    {
+        Debug.Log($"Init: {cubesInitResult.AllCubes.Count} cubes");
     }
 
     [ContextMenu("Test Listen Global Event")]

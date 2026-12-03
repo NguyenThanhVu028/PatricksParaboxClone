@@ -92,7 +92,7 @@ public class RecursiveCamera
     {
         Reset();
 
-        SceneEventsHub.Instance.AddListener(GameEvent.CubesInitEnds, (Action)HandleCubesInitEnds);
+        SceneEventsHub.Instance.AddListener(GameEvent.CubesInitEnds, (Action<CubesInitializer.CubesInitResult>)HandleCubesInitEnds);
     }
 
     public void Reset()
@@ -252,45 +252,35 @@ public class RecursiveCamera
         }
     }
 
-    public void ReceiveEvent(GameEvent eventName, object value)
-    {
-        switch (eventName)
-        {
-            case GameEvent.CubesInitEnds:
-                HandleCubesInitEnds();
-                break;
-        }
-    }
-
-    private void HandleCubesInitEnds()
+    private void HandleCubesInitEnds(CubesInitializer.CubesInitResult initResult)
     {
         switch (_renderMode)
         {
             case CameraRenderMode.SingleCube:
-                AssignSingleCube();
+                AssignSingleCube(initResult);
                 break;
             case CameraRenderMode.MultiCubes:
-                AssignMultipleCubes();
+                AssignMultipleCubes(initResult);
                 break;
         }
     }
 
 
-    private void AssignSingleCube()
+    private void AssignSingleCube(CubesInitializer.CubesInitResult initResult)
     {
-        var playerCube = CubesManager.Instance.FindCube((cube) => cube.IsActive == true);
+        var playerCube = initResult.AllCubes.Find((cube) => cube.IsActive == true);
         if (playerCube == null)
         {
             Debug.LogWarning($"{_debugPrefix} No player cube is found to follow!");
             return;
         }
 
-        _targetCube = CubesManager.Instance.RelationTree.FindParent(playerCube);
+        _targetCube = initResult.RelationTree.FindParent(playerCube);
     }
 
-    private void AssignMultipleCubes()
+    private void AssignMultipleCubes(CubesInitializer.CubesInitResult initResult)
     {
-        var containers = CubesManager.Instance.FindCubes((cube) => cube is ContainerCube);
+        var containers = initResult.AllCubes.FindAll((cube) => cube is ContainerCube);
         _cubesToRender = containers;
     }
 

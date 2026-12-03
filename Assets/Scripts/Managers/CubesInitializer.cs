@@ -2,45 +2,25 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CubesManager
+public class CubesInitializer
 {
     private const string _debugPrefix = "[CubesManager]";
 
-    private static CubesManager _instance = null;
-    private CubeRelationTree _relationTree = null;
-    private Dictionary<string, BaseCube> _cubesIDs = new(); // Only used when init for cubes with ID and by RecursiveCamera
-
-    public static CubesManager Instance
+    public static void InitCubesAndRelations(LevelDetails levelDetails)
     {
-        get => _instance;
-    }
+        CubesInitResult cubesInitResult = new()
+        {
+            RelationTree = new(),
+            AllCubes = new()
+        };
 
-    public CubeRelationTree RelationTree
-    {
-        get => _relationTree;
-    }
-
-    public static void New()
-    {
-        _instance = new();
-    }
-
-    public static void Clear()
-    {
-        _instance = null;
-    }
-
-    public void Init(LevelDetails levelDetails)
-    {
         if (levelDetails == null)
         {
             Debug.LogWarning($"{_debugPrefix} Cannot init with a null LevelDetails!");
             return;
         }
 
-        ClearData();
-
-        _relationTree = new CubeRelationTree();
+        Dictionary<string, BaseCube> _cubesIDs = new();
 
         SceneEventsHub.Instance.InvokeEvent(GameEvent.CubesInitStarts);
 
@@ -69,7 +49,8 @@ public class CubesManager
 
             newCube.Init(cubeDetails);
             _cubesIDs.Add(cubeDetails.CubeID, newCube);
-            _relationTree.RegisterCube(newCube); // Add an empty relation for this new cube
+            cubesInitResult.AllCubes.Add(newCube);
+            cubesInitResult.RelationTree.RegisterCube(newCube); // Add an empty relation for this new cube
         }
 
         // Init relation between cubes, check for cubes containing other cubes
@@ -88,6 +69,10 @@ public class CubesManager
                     if (Enum.TryParse<CubeType>(cubeDetails.CubeGrid[row][col], out var cubeType))
                     {
                         childCube = CreateCube(cubeType);
+                        if (childCube != null)
+                        {
+                            cubesInitResult.AllCubes.Add(childCube);
+                        }
                     }
                     else
                     {
@@ -99,74 +84,15 @@ public class CubesManager
                         continue;
                     }
 
-                    _relationTree.AddChildToParent(parentCube, childCube, row, col);
+                    cubesInitResult.RelationTree.AddChildToParent(parentCube, childCube, row, col);
                 }
             }
         }
 
-        SceneEventsHub.Instance.InvokeEvent(GameEvent.CubesInitEnds);
+        SceneEventsHub.Instance.InvokeEvent(GameEvent.CubesInitEnds, cubesInitResult);
     }
 
-    public BaseCube FindCube(string ID)
-    {
-        if (!_cubesIDs.TryGetValue(ID, out var result))
-        {
-            return null;
-        }
-
-        return result;
-    }
-
-    public BaseCube FindCube(Func<BaseCube, bool> condition)
-    {
-        foreach (var cubeID in _cubesIDs)
-        {
-            if (condition.Invoke(cubeID.Value))
-            {
-                return cubeID.Value;
-            }
-        }
-
-        return null;
-    }
-
-    public List<BaseCube> FindCubes(Func<BaseCube, bool> condition)
-    {
-        List<BaseCube> result = new();
-        foreach (var cubeID in _cubesIDs)
-        {
-            if (condition.Invoke(cubeID.Value))
-            {
-                result.Add(cubeID.Value);
-            }
-        }
-
-        return result;
-    }
-
-    public void ClearData()
-    {
-        _relationTree = null;
-        _cubesIDs = new();
-    }
-
-    // Used for debug only
-    public void PrintAllCubes()
-    {
-        Debug.Log("Cubes with ID: ");
-        foreach (var cube in _cubesIDs)
-        {
-            Debug.Log($"CubeID: {cube.Key}, Cube: {cube.Value}");
-        }
-    }
-
-    // Used for debug only
-    public void PrintRelations()
-    {
-        _relationTree?.PrintTree();
-    }
-
-    private BaseCube CreateCube(CubeType cubeType)
+    private static BaseCube CreateCube(CubeType cubeType)
     {
         BaseCube newCube = null;
         switch (cubeType)
@@ -186,6 +112,12 @@ public class CubesManager
         }
 
         return newCube;
+    }
+
+    public struct CubesInitResult
+    {
+        public CubeRelationTree RelationTree;
+        public List<BaseCube> AllCubes;
     }
 
 }
