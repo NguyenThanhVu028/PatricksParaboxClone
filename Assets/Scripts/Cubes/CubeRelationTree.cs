@@ -82,7 +82,7 @@ public class CubeRelationTree
         }
 
         // Remove this child from its current parent
-        RemoveFromParent(child);
+        RemoveFromCurrentParent(child);
 
         // Add to the new parent
         parentRelation.AddChild(child, row, col);
@@ -90,7 +90,7 @@ public class CubeRelationTree
         return true;
     }
 
-    public bool RemoveFromParent(BaseCube child)
+    public bool RemoveFromCurrentParent(BaseCube child)
     {
         if (!_relations.TryGetValue(child, out var childRelation))
         {
@@ -161,6 +161,7 @@ public class Relation
 
     public void AddChild(BaseCube child, int row, int col)
     {
+        _selfGrid?.AddChild(child, row, col);
     }
 
     public void RemoveChild(BaseCube child)

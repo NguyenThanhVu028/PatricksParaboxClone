@@ -18,8 +18,8 @@ public class TriggerButton : BaseCube
 
         // Dont have to remove when destroyed since the event hubs already clear invalid listeners
         // Detect cubes only when receives the events, dont have to check every single frame
-        SceneEventsHub.Instance.AddListener(GameEvent.CubeStay, (Action<BaseCube>)HandleCubeStay);
-        SceneEventsHub.Instance.AddListener(GameEvent.CubeStartMove, (Action<BaseCube>)HandleCubeStartMove);
+        SceneEventsHub.Instance.AddListener(GameEvent.Cube_Stay, (Action<BaseCube>)HandleCubeStay);
+        SceneEventsHub.Instance.AddListener(GameEvent.Cube_StartMove, (Action<BaseCube>)HandleCubeStartMove);
     }
 
     protected virtual void HandleCubeStay(BaseCube baseCube)

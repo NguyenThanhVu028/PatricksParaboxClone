@@ -22,31 +22,31 @@ public class VuxCore : MonoBehaviour
     private void Update()
     {
         //OnUpdate?.Invoke(Time.deltaTime);
-        GlobalEventsHub.Instance.InvokeEvent(GameEvent.Update, Time.deltaTime);
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.LifeCycle_Update, Time.deltaTime);
     }
 
     private void LateUpdate()
     {
         //OnLateUpdate?.Invoke(Time.deltaTime);
-        GlobalEventsHub.Instance.InvokeEvent(GameEvent.LateUpdate, Time.deltaTime);
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.LifeCycle_LateUpdate, Time.deltaTime);
     }
 
     private void FixedUpdate()
     {
         //OnFixedUpdate?.Invoke(Time.fixedDeltaTime);
-        GlobalEventsHub.Instance.InvokeEvent(GameEvent.FixedUpdate, Time.fixedDeltaTime);
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.LifeCycle_FixedUpdate, Time.fixedDeltaTime);
     }
 
     private void HandlePreRender()
     {
         //OnPreRender?.Invoke();
-        GlobalEventsHub.Instance.InvokeEvent(GameEvent.PreRender);
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.Graphics_PreRender);
     }
 
     private void HandleRender()
     {
         //OnRender?.Invoke();
-        GlobalEventsHub.Instance.InvokeEvent(GameEvent.Render);
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.Graphics_Render);
     }
 
 }

@@ -59,16 +59,16 @@ public abstract class MyObject
         // Vux.Core.OnUpdate += OnUpdate;
         // Vux.Core.OnLateUpdate += OnLateUpdate;
         // Vux.Core.OnFixedUpdate += OnFixedUpdate;
-        GlobalEventsHub.Instance.AddListener(GameEvent.Update, OnUpdate);
-        GlobalEventsHub.Instance.AddListener(GameEvent.LateUpdate, OnLateUpdate);
-        GlobalEventsHub.Instance.AddListener(GameEvent.FixedUpdate, OnFixedUpdate);
+        GlobalEventsHub.Instance.AddListener(GameEvent.LifeCycle_Update, OnUpdate);
+        GlobalEventsHub.Instance.AddListener(GameEvent.LifeCycle_LateUpdate, OnLateUpdate);
+        GlobalEventsHub.Instance.AddListener(GameEvent.LifeCycle_FixedUpdate, OnFixedUpdate);
     }
 
     protected virtual void UnSubscribeLifeCycle()
     {
-        GlobalEventsHub.Instance.RemoveListener(GameEvent.Update, OnUpdate);
-        GlobalEventsHub.Instance.RemoveListener(GameEvent.LateUpdate, OnLateUpdate);
-        GlobalEventsHub.Instance.RemoveListener(GameEvent.FixedUpdate, OnFixedUpdate);
+        GlobalEventsHub.Instance.RemoveListener(GameEvent.LifeCycle_Update, OnUpdate);
+        GlobalEventsHub.Instance.RemoveListener(GameEvent.LifeCycle_LateUpdate, OnLateUpdate);
+        GlobalEventsHub.Instance.RemoveListener(GameEvent.LifeCycle_FixedUpdate, OnFixedUpdate);
     }
 
     public MyObject(bool isActive = true)

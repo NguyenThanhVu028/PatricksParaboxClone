@@ -22,7 +22,7 @@ public class CubesInitializer
 
         Dictionary<string, BaseCube> _cubesIDs = new();
 
-        SceneEventsHub.Instance.InvokeEvent(GameEvent.CubesInitStarts);
+        SceneEventsHub.Instance.InvokeEvent(GameEvent.Cube_InitStart);
 
         // Init cubes with ids
         foreach (var cubeDetails in levelDetails.CubeDetailsList)
@@ -89,7 +89,7 @@ public class CubesInitializer
             }
         }
 
-        SceneEventsHub.Instance.InvokeEvent(GameEvent.CubesInitEnds, cubesInitResult);
+        SceneEventsHub.Instance.InvokeEvent(GameEvent.Cube_InitEnd, cubesInitResult);
     }
 
     private static BaseCube CreateCube(CubeType cubeType)

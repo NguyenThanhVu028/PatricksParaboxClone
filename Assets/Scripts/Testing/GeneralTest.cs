@@ -38,7 +38,7 @@ public class GeneralTest : MonoBehaviour
         TextAsset levelAsset = LevelsUtils.GetLevel(_testLevelInit);
         LevelDetails levelDetails = LevelDesignCompiler.CompileToLevelDetailsFromAsset(levelAsset);
 
-        SceneEventsHub.Instance.AddListener(GameEvent.CubesInitEnds, (Action<CubesInitializer.CubesInitResult>)ReceiveCubeInitEnds);
+        SceneEventsHub.Instance.AddListener(GameEvent.Cube_InitEnd, (Action<CubesInitializer.CubesInitResult>)ReceiveCubeInitEnds);
         CubesInitializer.InitCubesAndRelations(levelDetails);
     }
 
@@ -50,10 +50,10 @@ public class GeneralTest : MonoBehaviour
     [ContextMenu("Test Listen Global Event")]
     public void TestListenGlobalEvent()
     {
-        Debug.Log($"Start listening for {GameEvent.PreRender}");
-        GlobalEventsHub.Instance.AddListener(GameEvent.PreRender, (Action)TestListener);
-        Debug.Log($"Start emitting {GameEvent.PreRender}");
-        GlobalEventsHub.Instance.InvokeEvent(GameEvent.PreRender);
+        Debug.Log($"Start listening for {GameEvent.Graphics_PreRender}");
+        GlobalEventsHub.Instance.AddListener(GameEvent.Graphics_PreRender, (Action)TestListener);
+        Debug.Log($"Start emitting {GameEvent.Graphics_PreRender}");
+        GlobalEventsHub.Instance.InvokeEvent(GameEvent.Graphics_PreRender);
     }
 
     public void TestListener()
@@ -64,7 +64,7 @@ public class GeneralTest : MonoBehaviour
     [ContextMenu("Test Remove Global Event")]
     public void TestRemoveGlobalEvent()
     {
-        Debug.Log($"Start removing from {GameEvent.PreRender}");
-        GlobalEventsHub.Instance.RemoveListener(GameEvent.PreRender, (Action)TestListener);
+        Debug.Log($"Start removing from {GameEvent.Graphics_PreRender}");
+        GlobalEventsHub.Instance.RemoveListener(GameEvent.Graphics_PreRender, (Action)TestListener);
     }
 }

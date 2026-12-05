@@ -14,8 +14,8 @@ public class GameManager : MonoBehaviour
         RecursiveCamera.Instance.Init();
         // Todo: MovementController.Instance.Init();
 
-        SceneEventsHub.Instance.AddListener(GameEvent.OpenNormalLevel, (Action<int>)HandleOpenNormalLevel);
-        SceneEventsHub.Instance.AddListener(GameEvent.OpenCustomLevel, (Action<string>)HandleOpenCustomLevel);
+        SceneEventsHub.Instance.AddListener(GameEvent.Level_OpenNormal, (Action<int>)HandleOpenNormalLevel);
+        SceneEventsHub.Instance.AddListener(GameEvent.Level_OpenCustom, (Action<string>)HandleOpenCustomLevel);
 
         _menuScene.Activate(false);
     }

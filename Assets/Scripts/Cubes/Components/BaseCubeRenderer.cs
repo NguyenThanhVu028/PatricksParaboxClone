@@ -1,22 +1,19 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BaseCubeRenderer : BaseRenderer
 {
-    protected const float _iconsMinSortingOrder = 0.75f;
-    protected const float _surfaceEffectsMinSortingOrder = 0.5f;
-
+    public enum BaseLayer { Icons, SurfaceEffects, Optionals }
+    protected readonly Dictionary<BaseLayer, Vector2> _layerSortingOrderRange = new()
+    {
+        {BaseLayer.Icons, new(0.75f, 1f)},
+        {BaseLayer.SurfaceEffects, new(0.5f, 0.74f)},
+        {BaseLayer.Optionals, new(0.0f, 0.49f)}
+    };
     protected TexturePack _cachedTexturePack = null;
     protected ColorPalette _cachedColorPalette = null;
     protected Material _cachedMaterial = null;
     protected Mesh _cachedMesh = null;
-
-    // === 1.0f === (Max sorting order)
-    // Icons
-    // === 0.75f === (IconsMinSortingOrder)
-    // Surface Effects
-    // === 0.5f === (SurfaceEffectsMinSortingOrder)
-    // Optionals
-    // === 0.0f === (Min sorting order)
 
     public override void Render(float minSortingOrder, float maxSortingOrder, Rect rect, float exposure = 0, Rect? scissorRect = null)
     {
@@ -25,12 +22,38 @@ public class BaseCubeRenderer : BaseRenderer
             return;
         }
 
-        float iconMinSortingOrder = _iconsMinSortingOrder * (maxSortingOrder - minSortingOrder) + minSortingOrder;
-        float surfaceEffectsMinSortingOrder = _surfaceEffectsMinSortingOrder * (maxSortingOrder - minSortingOrder) + minSortingOrder;
+        DrawIcons(
+            ConvertSortingOrder(_layerSortingOrderRange[BaseLayer.Icons].x, minSortingOrder, maxSortingOrder),
+            ConvertSortingOrder(_layerSortingOrderRange[BaseLayer.Icons].y, minSortingOrder, maxSortingOrder),
+            rect,
+            exposure,
+            scissorRect
+            );
+        DrawSurfaceEffects(
+            ConvertSortingOrder(_layerSortingOrderRange[BaseLayer.SurfaceEffects].x, minSortingOrder, maxSortingOrder),
+            ConvertSortingOrder(_layerSortingOrderRange[BaseLayer.SurfaceEffects].y, minSortingOrder, maxSortingOrder),
+            rect,
+            exposure,
+            scissorRect
+            );
+        DrawOptionals(
+            ConvertSortingOrder(_layerSortingOrderRange[BaseLayer.Optionals].x, minSortingOrder, maxSortingOrder),
+            ConvertSortingOrder(_layerSortingOrderRange[BaseLayer.Optionals].y, minSortingOrder, maxSortingOrder),
+            rect,
+            exposure,
+            scissorRect
+            );
+    }
 
-        DrawIcons(iconMinSortingOrder, maxSortingOrder, rect, exposure, scissorRect);
-        DrawSurfaceEffects(surfaceEffectsMinSortingOrder, iconMinSortingOrder, rect, exposure, scissorRect);
-        DrawOptionals(minSortingOrder, surfaceEffectsMinSortingOrder, rect, exposure, scissorRect);
+    protected float ConvertSortingOrder(float localSortingOrder, float minSortingOrder, float maxSortingOrder)
+    {
+        if (maxSortingOrder <= minSortingOrder)
+        {
+            Debug.LogWarning($"{DebugPrefix} Max sorting order needs to be higher than min sorting order!");
+            return 0;
+        }
+
+        return localSortingOrder * (maxSortingOrder - minSortingOrder) + minSortingOrder;
     }
 
     protected virtual bool CacheAssets()

@@ -23,7 +23,6 @@ public class RecursiveCamera
     private BaseCube _targetCube;
     private bool _renderParents = true;
     private int _numberOfParentsToTraverse = 3;
-    private bool _isHorizFlipped = false;
 
     // Multiple Cubes Mode
     private List<BaseCube> _cubesToRender;
@@ -50,12 +49,6 @@ public class RecursiveCamera
         set => _renderMode = value;
     }
 
-    public bool IsHorizFlipped
-    {
-        get => _isHorizFlipped;
-        set => _isHorizFlipped = value;
-    }
-
     public float Exposure
     {
         get => _currentExposure;
@@ -66,16 +59,6 @@ public class RecursiveCamera
     {
         get => _targetCube;
         set => _targetCube = value;
-    }
-
-    public Rect RenderRect
-    {
-        get
-        {
-            Rect realRenderRect = _renderRect;
-            if (_isHorizFlipped) realRenderRect.size = new(-_renderRect.size.x, _renderRect.size.y);
-            return realRenderRect;
-        }
     }
 
     public static void New()
@@ -92,7 +75,7 @@ public class RecursiveCamera
     {
         Reset();
 
-        SceneEventsHub.Instance.AddListener(GameEvent.CubesInitEnds, (Action<CubesInitializer.CubesInitResult>)HandleCubesInitEnds);
+        SceneEventsHub.Instance.AddListener(GameEvent.Cube_InitEnd, (Action<CubesInitializer.CubesInitResult>)HandleCubesInitEnds);
     }
 
     public void Reset()
@@ -126,14 +109,14 @@ public class RecursiveCamera
         // Vux.Core.OnPreRender += HandlePreRender;
         // Vux.Core.OnRender += HandleRender;
 
-        GlobalEventsHub.Instance.AddListener(GameEvent.PreRender, (Action)HandlePreRender);
-        GlobalEventsHub.Instance.AddListener(GameEvent.Render, (Action)HandleRender);
+        GlobalEventsHub.Instance.AddListener(GameEvent.Graphics_PreRender, (Action)HandlePreRender);
+        GlobalEventsHub.Instance.AddListener(GameEvent.Graphics_Render, (Action)HandleRender);
     }
 
     public void StopRendering()
     {
-        GlobalEventsHub.Instance.RemoveListener(GameEvent.PreRender, (Action)HandlePreRender);
-        GlobalEventsHub.Instance.RemoveListener(GameEvent.Render, (Action)HandleRender);
+        GlobalEventsHub.Instance.RemoveListener(GameEvent.Graphics_PreRender, (Action)HandlePreRender);
+        GlobalEventsHub.Instance.RemoveListener(GameEvent.Graphics_Render, (Action)HandleRender);
     }
 
     private void HandlePreRender()
@@ -179,7 +162,7 @@ public class RecursiveCamera
         // Todo:
         // 1. Find final parents
         // 2. While iterate through parents, calculate the render rect for the parent (Take into account flipped cubes)
-        _targetCube.Renderer.Render(SortingOrderMin, SortingOrderMax, RenderRect);
+        _targetCube.Renderer.Render(SortingOrderMin, SortingOrderMax, _renderRect);
     }
 
     private void RenderMultiCubes()

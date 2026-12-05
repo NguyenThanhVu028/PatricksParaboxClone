@@ -4,6 +4,10 @@ using UnityEngine;
 
 public class CubeGrid : MyComponent
 {
+    public void AddChild(BaseCube child, int row, int col)
+    {
+
+    }
     public void RemoveChild(BaseCube cubeToRemove)
     {
 
