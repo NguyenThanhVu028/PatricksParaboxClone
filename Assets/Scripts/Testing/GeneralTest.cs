@@ -44,7 +44,7 @@ public class GeneralTest : MonoBehaviour
 
     private void ReceiveCubeInitEnds(CubesInitializer.CubesInitResult cubesInitResult)
     {
-        Debug.Log($"Init: {cubesInitResult.AllCubes.Count} cubes");
+        Debug.Log($"Init: {cubesInitResult.SpawnedCubes.Count} cubes");
     }
 
     [ContextMenu("Test Listen Global Event")]

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System;
 using UnityEngine;
 using System.IO;
+using System.Linq;
 
 public class LevelDesignCompiler
 {
@@ -526,7 +527,16 @@ public class LevelDesignCompiler
                     case CubeProperties.CUBE_GRID:
                         if (value is List<List<string>> cubeGrid)
                         {
-                            _cubeDetails.CubeGrid = cubeGrid;
+                            _cubeDetails.ChildCubeIdsGrid = new();
+                            for (int row = 0; row < cubeGrid.Count; row++)
+                            {
+                                _cubeDetails.ChildCubeIdsGrid.Add(new());
+                                for (int col = 0; col < cubeGrid[row].Count; col++)
+                                {
+                                    var idsList = ParseIDList(cubeGrid[row][col]);
+                                    _cubeDetails.ChildCubeIdsGrid[row].Add(idsList);
+                                }
+                            }
                             if (_debugProcess) Debug.Log($"Apply new value to {_currentProperty}");
                         }
                         else
@@ -537,6 +547,12 @@ public class LevelDesignCompiler
                 }
             }
         }
+    }
+
+    private static List<string> ParseIDList(string input)
+    {
+        return input.Split('|')
+                    .ToList();
     }
 
     private interface IValueParser

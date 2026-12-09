@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Other should only READ from CubeGrid and use RelationTree to modify the CubeGrid
+// Others should only READ from CubeGrid and use RelationTree to modify the CubeGrid
 public class CubeRelationTree
 {
     private const string _debugPrefix = "[CubeRelationTree]";
@@ -62,6 +62,12 @@ public class CubeRelationTree
             return false;
         }
 
+        if (!Relation.CheckValidParent(parent))
+        {
+            Debug.LogWarning($"{_debugPrefix} Trying to assign a child to an invalid parent!");
+            return false;
+        }
+
         if (!_relations.TryGetValue(child, out var childRelation))
         {
             Debug.LogWarning($"{_debugPrefix} No relation of child: {child} found!");
@@ -73,7 +79,13 @@ public class CubeRelationTree
             Debug.LogWarning($"{_debugPrefix} Trying to re-add child to its same parent");
             return false;
         }
-        ;
+
+        if (parent == null)
+        {
+            RemoveFromCurrentParent(child);
+            childRelation.ParentCube = parent;
+            return true;
+        }
 
         if (!_relations.TryGetValue(parent, out var parentRelation))
         {
@@ -81,13 +93,16 @@ public class CubeRelationTree
             return false;
         }
 
-        // Remove this child from its current parent
-        RemoveFromCurrentParent(child);
-
         // Add to the new parent
-        parentRelation.AddChild(child, row, col);
-        childRelation.ParentCube = parent;
-        return true;
+        if (parentRelation.AddChild(child, row, col))
+        {
+            // Remove this child from its current parent if adding to new parent returns success
+            RemoveFromCurrentParent(child);
+            childRelation.ParentCube = parent;
+            return true;
+        }
+        Debug.LogWarning($"{_debugPrefix} An error occurred, cannot add child: {child} to parent: {parent}!");
+        return false;
     }
 
     public bool RemoveFromCurrentParent(BaseCube child)
@@ -134,11 +149,23 @@ public class CubeRelationTree
 
 public class Relation
 {
-    private CubeGrid _selfGrid;
+    private const string _debugPrefix = "[Relation]";
+    private CubeGrid _selfGrid = null;
+    private BaseCube _parentCube = null;
 
-    public BaseCube ParentCube = null;
-
-    public List<BaseCube> OldChildCubes = new();
+    public BaseCube ParentCube
+    {
+        get => _parentCube;
+        set
+        {
+            if (!CheckValidParent(value))
+            {
+                Debug.LogWarning($"{_debugPrefix} Trying to assign invalid parent!");
+                return;
+            }
+            _parentCube = value;
+        }
+    }
 
     public List<BaseCube> ChildCubes
     {
@@ -149,7 +176,7 @@ public class Relation
                 return null;
             }
 
-            return _selfGrid.GetChildren();
+            return _selfGrid.GetAllChildren();
         }
     }
 
@@ -159,19 +186,28 @@ public class Relation
         _selfGrid = selfCube.GetComponent<CubeGrid>();
     }
 
-    public void AddChild(BaseCube child, int row, int col)
+    public static bool CheckValidParent(BaseCube parent)
     {
-        _selfGrid?.AddChild(child, row, col);
+        return parent == null || parent.TryGetComponent(out CubeGrid cubeGrid);
     }
 
-    public void RemoveChild(BaseCube child)
+    public bool AddChild(BaseCube child, int row, int col)
     {
-        _selfGrid.RemoveChild(child);
-        OldChildCubes?.Add(child);
+        if (_selfGrid == null)
+        {
+            Debug.LogWarning($"{_debugPrefix} Cube must contain CubeGrid component to have children!");
+            return false;
+        }
+        return _selfGrid.AddChild(child, row, col);
     }
 
-    public void ClearOldChildCubes()
+    public bool RemoveChild(BaseCube child)
     {
-        OldChildCubes?.Clear();
+        if (_selfGrid == null)
+        {
+            Debug.LogWarning($"{_debugPrefix} Cube must contain CubeGrid component to have children!");
+            return false;
+        }
+        return _selfGrid.RemoveChild(child);
     }
 }

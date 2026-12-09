@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class RecursiveCamera
@@ -251,7 +252,7 @@ public class RecursiveCamera
 
     private void AssignSingleCube(CubesInitializer.CubesInitResult initResult)
     {
-        var playerCube = initResult.AllCubes.Find((cube) => cube.IsActive == true);
+        var playerCube = initResult.SpawnedCubes.Values.ToList().Find((cube) => cube.IsActive == true);
         if (playerCube == null)
         {
             Debug.LogWarning($"{_debugPrefix} No player cube is found to follow!");
@@ -263,7 +264,7 @@ public class RecursiveCamera
 
     private void AssignMultipleCubes(CubesInitializer.CubesInitResult initResult)
     {
-        var containers = initResult.AllCubes.FindAll((cube) => cube is ContainerCube);
+        var containers = initResult.SpawnedCubes.Values.ToList().FindAll((cube) => cube is ContainerCube);
         _cubesToRender = containers;
     }
 

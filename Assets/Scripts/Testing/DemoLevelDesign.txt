@@ -7,14 +7,14 @@
 ###         COLOR_ID        Yellow
 ###         CUBE_GRID       [
                                 [ WALL WALL WALL WALL WALL ]
-                                [ WALL FLOOR FLOOR SIMPLE_CUBE_PLAYER WALL ]
+                                [ WALL FLOOR FLOOR|WALL SIMPLE_CUBE_PLAYER|WALL WALL ]
                                 [ WALL FLOOR FLOOR FLOOR WALL ]
                                 [ WALL FLOOR FLOOR FLOOR FLOOR ]
                                 [ WALL WALL WALL WALL WALL ]
                             ]
 
 ##      SIMPLE_CUBE_PLAYER
-###         CUBE_TYPE       Simple
+###         CUBE_TYPE       Solid
 ###         COLOR_ID        Player
 ###         IS_PLAYER       True
 
@@ -22,9 +22,9 @@
             CUBE_TYPE       Container
 ###         COLOR_ID        Red
 ###         CUBE_GRID       [
-                                [ FLOOR FLOOR FLOOR ]
+                                [ FLOOR FLOOR|WALL FLOOR ]
                                 [ FLOOR YELLOW_CUBE FLOOR ]
-                                [ FLOOR FLOOR FLOOR ]
+                                [ FLOOR FLOOR FLOOR|WALL ]
                             ]
 
 ##      CLONE_CUBE_1

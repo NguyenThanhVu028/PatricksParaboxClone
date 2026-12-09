@@ -1,41 +1,40 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class CubesInitializer
 {
-    private const string _debugPrefix = "[CubesManager]";
+    private const string _debugPrefix = "[CubesInitializer]";
 
     public static void InitCubesAndRelations(LevelDetails levelDetails)
     {
-        CubesInitResult cubesInitResult = new()
-        {
-            RelationTree = new(),
-            AllCubes = new()
-        };
-
         if (levelDetails == null)
         {
             Debug.LogWarning($"{_debugPrefix} Cannot init with a null LevelDetails!");
             return;
         }
 
-        Dictionary<string, BaseCube> _cubesIDs = new();
+        CubesInitResult cubesInitResult = new()
+        {
+            RelationTree = new(),
+            SpawnedCubes = new()
+        };
 
         SceneEventsHub.Instance.InvokeEvent(GameEvent.Cube_InitStart);
 
-        // Init cubes with ids
+        // Init cubes with id
         foreach (var cubeDetails in levelDetails.CubeDetailsList)
         {
-            if (Enum.TryParse<CubeType>(cubeDetails.CubeID, out var cubeType))
+            if (Enum.TryParse<CubeType>(cubeDetails.CubeID, out _) || !IsValidID(cubeDetails.CubeID))
             {
-                Debug.LogWarning($"{_debugPrefix} Cube ID: {cubeDetails.CubeID} should not be a CubeType!");
+                Debug.LogWarning($"{_debugPrefix} Invalid cube ID, an ID should neither be a CubeType nor a combination of CubeType with a number!");
                 continue;
             }
 
-            if (_cubesIDs.ContainsKey(cubeDetails.CubeID))
+            if (cubesInitResult.SpawnedCubes.ContainsKey(cubeDetails.CubeID))
             {
-                Debug.LogWarning($"{_debugPrefix} Cube with ID: {cubeDetails.CubeGrid} is being init twice!");
+                Debug.LogWarning($"{_debugPrefix} Cube with ID: {cubeDetails.ChildCubeIdsGrid} is being init twice!");
                 continue;
             }
 
@@ -48,48 +47,92 @@ public class CubesInitializer
             }
 
             newCube.Init(cubeDetails);
-            _cubesIDs.Add(cubeDetails.CubeID, newCube);
-            cubesInitResult.AllCubes.Add(newCube);
+            cubesInitResult.SpawnedCubes.Add(cubeDetails.CubeID, newCube);
             cubesInitResult.RelationTree.RegisterCube(newCube); // Add an empty relation for this new cube
         }
 
-        // Init relation between cubes, check for cubes containing other cubes
+        // Init sub-cubes
         foreach (var cubeDetails in levelDetails.CubeDetailsList)
         {
-            if (!_cubesIDs.TryGetValue(cubeDetails.CubeID, out var parentCube) || cubeDetails.CubeGrid == null || cubeDetails.CubeGrid.Count == 0)
+            if (!cubesInitResult.SpawnedCubes.TryGetValue(cubeDetails.CubeID, out _) ||
+                cubeDetails.ChildCubeIdsGrid == null ||
+                cubeDetails.ChildCubeIdsGrid.Count == 0)
             {
                 continue;
             }
 
-            for (int row = 0; row < cubeDetails.CubeGrid.Count; row++)
+            var childCubeIdsGrid = cubeDetails.ChildCubeIdsGrid;
+            Dictionary<CubeType, int> childCubeIDIndex = new();
+
+            for (int row = 0; row < childCubeIdsGrid.Count; row++)
             {
-                for (int col = 0; col < cubeDetails.CubeGrid[row].Count; col++)
+                for (int col = 0; col < childCubeIdsGrid[row].Count; col++)
                 {
-                    BaseCube childCube = null;
-                    if (Enum.TryParse<CubeType>(cubeDetails.CubeGrid[row][col], out var cubeType))
+                    for (int i = 0; i < childCubeIdsGrid[row][col].Count; i++)
                     {
-                        childCube = CreateCube(cubeType);
-                        if (childCube != null)
+                        if (cubesInitResult.SpawnedCubes.ContainsKey(childCubeIdsGrid[row][col][i]))
                         {
-                            cubesInitResult.AllCubes.Add(childCube);
+                            continue;
                         }
-                    }
-                    else
-                    {
-                        _cubesIDs.TryGetValue(cubeDetails.CubeGrid[row][col], out childCube);
-                    }
 
-                    if (childCube == null)
-                    {
-                        continue;
-                    }
+                        if (!Enum.TryParse<CubeType>(childCubeIdsGrid[row][col][i], out var cubeType))
+                        {
+                            Debug.LogWarning($"{_debugPrefix} Invalid child cube ID: {childCubeIdsGrid[row][col][i]}");
+                            continue;
+                        }
 
-                    cubesInitResult.RelationTree.AddChildToParent(parentCube, childCube, row, col);
+                        if (!childCubeIDIndex.ContainsKey(cubeType))
+                        {
+                            childCubeIDIndex.Add(cubeType, 0);
+                        }
+
+                        BaseCube childCube = CreateCube(cubeType);
+
+                        if (childCube == null)
+                        {
+                            Debug.LogWarning($"{_debugPrefix} Cannot init child cube with ID: {childCubeIdsGrid[row][col][i]} of {cubeDetails.CubeID}");
+                            continue;
+                        }
+                        childCubeIdsGrid[row][col][i] = childCubeIdsGrid[row][col][i] + childCubeIDIndex[cubeType].ToString();
+                        childCubeIDIndex[cubeType]++;
+                        cubesInitResult.SpawnedCubes.Add(childCubeIdsGrid[row][col][i], childCube);
+                        cubesInitResult.RelationTree.RegisterCube(childCube); // Add an empty relation for this new cube
+                    }
                 }
             }
         }
 
         SceneEventsHub.Instance.InvokeEvent(GameEvent.Cube_InitEnd, cubesInitResult);
+    }
+
+    private static bool IsValidID(string ID)
+    {
+        if (string.IsNullOrEmpty(ID))
+        {
+            return false;
+        }
+
+        string prefix;
+        string suffix;
+        int separationIndex;
+
+        for (separationIndex = 0; separationIndex < ID.Length; separationIndex++)
+        {
+            if (!char.IsLetter(ID[separationIndex]))
+            {
+                break;
+            }
+        }
+
+        prefix = ID[..separationIndex];
+        suffix = ID[separationIndex..];
+
+        if (Enum.TryParse(typeof(CubeType), prefix, out _) && int.TryParse(suffix, out _))
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private static BaseCube CreateCube(CubeType cubeType)
@@ -117,7 +160,7 @@ public class CubesInitializer
     public struct CubesInitResult
     {
         public CubeRelationTree RelationTree;
-        public List<BaseCube> AllCubes;
+        public Dictionary<string, BaseCube> SpawnedCubes;
     }
 
 }

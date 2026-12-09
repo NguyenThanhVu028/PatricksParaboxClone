@@ -47,7 +47,7 @@ public class LevelDetails
 
         for (int i = 0; i < CubeDetailsList.Count; i++)
         {
-            Debug.Log($"[LevelDetails] CubeDetailsList[{i}]:");
+            Debug.Log($"[LevelDetails] CubeDetails[{i}]:");
 
             if (CubeDetailsList[i] == null)
             {
@@ -70,7 +70,7 @@ public class CubeDetails
     private bool _isPossessable;
     private bool _isSecondaryPlayer;
     private string _mainCubeID;
-    private List<List<string>> _cubeGrid;
+    private List<List<List<string>>> _childCubeIdsGrid;
 
     public string CubeID
     {
@@ -112,10 +112,63 @@ public class CubeDetails
         get => _mainCubeID;
         set => _mainCubeID = value;
     }
-    public List<List<string>> CubeGrid
+    public List<List<List<string>>> ChildCubeIdsGrid
     {
-        get => _cubeGrid;
-        set => _cubeGrid = value;
+        get
+        {
+            return _childCubeIdsGrid;
+            // if (_childCubeIdsGrid == null) return null;
+
+            // string[,] result;
+            // int rowCount = _childCubeIdsGrid.Count;
+            // int colCount = 0;
+
+            // for (int row = 0; row < _childCubeIdsGrid.Count; row++)
+            // {
+            //     if (colCount < _childCubeIdsGrid[rowCount].Count)
+            //     {
+            //         colCount = _childCubeIdsGrid[rowCount].Count;
+            //     }
+            // }
+            // result = new string[rowCount, colCount];
+
+            // for (int row = 0; row < _childCubeIdsGrid.Count; row++)
+            // {
+            //     for (int col = 0; col < _childCubeIdsGrid[row].Count; col++)
+            //     {
+            //         result[row, col] = _childCubeIdsGrid[row][col];
+            //     }
+            // }
+            // return result;
+        }
+        set => _childCubeIdsGrid = value;
+    }
+
+    public Vector2Int GridSize
+    {
+        get
+        {
+            if (_childCubeIdsGrid == null)
+            {
+                return new(0, 0);
+            }
+
+            int rowCount = _childCubeIdsGrid.Count;
+            int colCount = 0;
+
+            for (int row = 0; row < _childCubeIdsGrid.Count; row++)
+            {
+                if (_childCubeIdsGrid[rowCount] == null)
+                {
+                    continue;
+                }
+                if (colCount < _childCubeIdsGrid[rowCount].Count)
+                {
+                    colCount = _childCubeIdsGrid[rowCount].Count;
+                }
+            }
+            return new(rowCount, colCount);
+        }
     }
 
     public void LogProperties()
@@ -131,21 +184,17 @@ public class CubeDetails
             .AppendLine($"IsSecondaryPlayer: {IsSecondaryPlayer}")
             .AppendLine($"MainCubeID: {MainCubeID}");
 
-        if (CubeGrid == null)
+        if (ChildCubeIdsGrid == null)
         {
             log.Append("CubeGrid: null");
-        }
-        else if (CubeGrid.Count == 0)
-        {
-            log.Append("CubeGrid: []");
         }
         else
         {
             log.AppendLine("CubeGrid:");
 
-            for (int rowIndex = 0; rowIndex < CubeGrid.Count; rowIndex++)
+            for (int rowIndex = 0; rowIndex < _childCubeIdsGrid.Count; rowIndex++)
             {
-                List<string> row = CubeGrid[rowIndex];
+                List<List<string>> row = _childCubeIdsGrid[rowIndex];
                 log.Append($"  [{rowIndex}]: ");
 
                 if (row == null)
@@ -154,10 +203,17 @@ public class CubeDetails
                 }
                 else
                 {
-                    log.Append('[').Append(string.Join(", ", row)).Append(']');
+                    log.Append('[');
+                    List<string> logRow = new();
+                    foreach (var slot in row)
+                    {
+                        logRow.Add(string.Join(",", slot));
+                    }
+                    log.AppendJoin("|", logRow);
+                    log.Append(']');
                 }
 
-                if (rowIndex < CubeGrid.Count - 1)
+                if (rowIndex < _childCubeIdsGrid.Count - 1)
                 {
                     log.AppendLine();
                 }

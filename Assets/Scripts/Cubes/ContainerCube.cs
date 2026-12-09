@@ -9,6 +9,13 @@ public class ContainerCube : BaseCube
     public ContainerCube(bool isActive) : base(isActive)
     {
         // Renderer = new ContainerCubeRenderer()
-        RegisterComponent(new CubeGrid());
+        // RegisterComponent(new CubeGrid(rowCount, columnCount));
+    }
+
+    public override void Init(CubeDetails cubeDetails)
+    {
+        var childCubeIDsGridSize = cubeDetails.GridSize;
+        RegisterComponent(new CubeGrid(childCubeIDsGridSize.x, childCubeIDsGridSize.y));
+        base.Init(cubeDetails);
     }
 }
