@@ -38,11 +38,11 @@ public class GeneralTest : MonoBehaviour
         TextAsset levelAsset = LevelsUtils.GetLevel(_testLevelInit);
         LevelDetails levelDetails = LevelDesignCompiler.CompileToLevelDetailsFromAsset(levelAsset);
 
-        SceneEventsHub.Instance.AddListener(GameEvent.Cube_InitEnd, (Action<CubesInitializer.CubesInitResult>)ReceiveCubeInitEnds);
+        SceneEventsHub.Instance.AddListener(GameEvent.Cube_EndInit, (Action<CubesInitResult>)ReceiveCubeInitEnds);
         CubesInitializer.InitCubesAndRelations(levelDetails);
     }
 
-    private void ReceiveCubeInitEnds(CubesInitializer.CubesInitResult cubesInitResult)
+    private void ReceiveCubeInitEnds(CubesInitResult cubesInitResult)
     {
         Debug.Log($"Init: {cubesInitResult.SpawnedCubes.Count} cubes");
     }

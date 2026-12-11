@@ -16,6 +16,7 @@ public class RecursiveCamera
     // Render Settings
     private bool _isRendering = true;
     private CameraRenderMode _renderMode = CameraRenderMode.SingleCube;
+    private bool _isHorizFlipped = false;
     private float _defaultExposure = 0.0f;
     private Rect _renderRect = new(0, 0, 1, 1);
     private Vector2 _renderRectPaddingProportion = new(1 / 8f, 1 / 8f);
@@ -50,6 +51,18 @@ public class RecursiveCamera
         set => _renderMode = value;
     }
 
+    private Rect RenderRect
+    {
+        get
+        {
+            return new Rect()
+            {
+                position = _renderRect.position,
+                size = new(_renderRect.size.x * (_isHorizFlipped ? -1 : 1), _renderRect.size.y)
+            };
+        }
+    }
+
     public float Exposure
     {
         get => _currentExposure;
@@ -76,7 +89,7 @@ public class RecursiveCamera
     {
         Reset();
 
-        SceneEventsHub.Instance.AddListener(GameEvent.Cube_InitEnd, (Action<CubesInitializer.CubesInitResult>)HandleCubesInitEnds);
+        SceneEventsHub.Instance.AddListener(GameEvent.Cube_EndInit, (Action<CubesInitResult>)HandleCubesInitEnds);
     }
 
     public void Reset()
@@ -106,9 +119,6 @@ public class RecursiveCamera
     public void StartRendering()
     {
         StopRendering(); // Clear previous render session
-
-        // Vux.Core.OnPreRender += HandlePreRender;
-        // Vux.Core.OnRender += HandleRender;
 
         GlobalEventsHub.Instance.AddListener(GameEvent.Graphics_PreRender, (Action)HandlePreRender);
         GlobalEventsHub.Instance.AddListener(GameEvent.Graphics_Render, (Action)HandleRender);
@@ -148,8 +158,8 @@ public class RecursiveCamera
     private void AdjustCamera()
     {
         _mainCamera.orthographicSize = Mathf.Max(
-            _renderRect.size.y * 0.5f + _renderRectPaddingProportion.y * _renderRect.size.y,
-            (_renderRect.size.x * 0.5f + _renderRectPaddingProportion.x * _renderRect.size.x) * ((float)_mainCamera.pixelHeight / _mainCamera.pixelWidth)
+            Mathf.Abs(_renderRect.size.y) * 0.5f + _renderRectPaddingProportion.y * Mathf.Abs(_renderRect.size.y),
+            (Mathf.Abs(_renderRect.size.x) * 0.5f + _renderRectPaddingProportion.x * Mathf.Abs(_renderRect.size.x)) * ((float)_mainCamera.pixelHeight / _mainCamera.pixelWidth)
         );
     }
 
@@ -163,7 +173,7 @@ public class RecursiveCamera
         // Todo:
         // 1. Find final parents
         // 2. While iterate through parents, calculate the render rect for the parent (Take into account flipped cubes)
-        _targetCube.Renderer.Render(SortingOrderMin, SortingOrderMax, _renderRect);
+        _targetCube.Renderer.Render(SortingOrderMin, SortingOrderMax, RenderRect);
     }
 
     private void RenderMultiCubes()
@@ -179,8 +189,8 @@ public class RecursiveCamera
 
         Vector2 subRectSize = new()
         {
-            x = _renderRect.size.x / (float)(columnCount + _cubeRectSpacingProportion.x * (columnCount - 1)),
-            y = _renderRect.size.y / (float)(rowCount + _cubeRectSpacingProportion.y * (rowCount - 1))
+            x = Mathf.Abs(_renderRect.size.x) / (float)(columnCount + _cubeRectSpacingProportion.x * (columnCount - 1)),
+            y = Mathf.Abs(_renderRect.size.y) / (float)(rowCount + _cubeRectSpacingProportion.y * (rowCount - 1))
         };
 
         Vector2 subRectSpacing = new()
@@ -236,7 +246,7 @@ public class RecursiveCamera
         }
     }
 
-    private void HandleCubesInitEnds(CubesInitializer.CubesInitResult initResult)
+    private void HandleCubesInitEnds(CubesInitResult initResult)
     {
         switch (_renderMode)
         {
@@ -250,7 +260,7 @@ public class RecursiveCamera
     }
 
 
-    private void AssignSingleCube(CubesInitializer.CubesInitResult initResult)
+    private void AssignSingleCube(CubesInitResult initResult)
     {
         var playerCube = initResult.SpawnedCubes.Values.ToList().Find((cube) => cube.IsActive == true);
         if (playerCube == null)
@@ -262,7 +272,7 @@ public class RecursiveCamera
         _targetCube = initResult.RelationTree.FindParent(playerCube);
     }
 
-    private void AssignMultipleCubes(CubesInitializer.CubesInitResult initResult)
+    private void AssignMultipleCubes(CubesInitResult initResult)
     {
         var containers = initResult.SpawnedCubes.Values.ToList().FindAll((cube) => cube is ContainerCube);
         _cubesToRender = containers;

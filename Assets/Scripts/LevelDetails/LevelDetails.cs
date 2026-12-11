@@ -70,7 +70,7 @@ public class CubeDetails
     private bool _isPossessable;
     private bool _isSecondaryPlayer;
     private string _mainCubeID;
-    private List<List<List<string>>> _childCubeIdsGrid;
+    private List<List<List<string>>> _grid;
 
     public string CubeID
     {
@@ -112,59 +112,36 @@ public class CubeDetails
         get => _mainCubeID;
         set => _mainCubeID = value;
     }
-    public List<List<List<string>>> ChildCubeIdsGrid
+    public List<List<List<string>>> Grid
     {
         get
         {
-            return _childCubeIdsGrid;
-            // if (_childCubeIdsGrid == null) return null;
-
-            // string[,] result;
-            // int rowCount = _childCubeIdsGrid.Count;
-            // int colCount = 0;
-
-            // for (int row = 0; row < _childCubeIdsGrid.Count; row++)
-            // {
-            //     if (colCount < _childCubeIdsGrid[rowCount].Count)
-            //     {
-            //         colCount = _childCubeIdsGrid[rowCount].Count;
-            //     }
-            // }
-            // result = new string[rowCount, colCount];
-
-            // for (int row = 0; row < _childCubeIdsGrid.Count; row++)
-            // {
-            //     for (int col = 0; col < _childCubeIdsGrid[row].Count; col++)
-            //     {
-            //         result[row, col] = _childCubeIdsGrid[row][col];
-            //     }
-            // }
-            // return result;
+            return _grid;
         }
-        set => _childCubeIdsGrid = value;
+        set => _grid = value;
     }
 
     public Vector2Int GridSize
     {
         get
         {
-            if (_childCubeIdsGrid == null)
+            if (_grid == null)
             {
                 return new(0, 0);
             }
 
-            int rowCount = _childCubeIdsGrid.Count;
+            int rowCount = _grid.Count;
             int colCount = 0;
 
-            for (int row = 0; row < _childCubeIdsGrid.Count; row++)
+            for (int row = 0; row < _grid.Count; row++)
             {
-                if (_childCubeIdsGrid[rowCount] == null)
+                if (_grid[rowCount] == null)
                 {
                     continue;
                 }
-                if (colCount < _childCubeIdsGrid[rowCount].Count)
+                if (colCount < _grid[rowCount].Count)
                 {
-                    colCount = _childCubeIdsGrid[rowCount].Count;
+                    colCount = _grid[rowCount].Count;
                 }
             }
             return new(rowCount, colCount);
@@ -184,7 +161,7 @@ public class CubeDetails
             .AppendLine($"IsSecondaryPlayer: {IsSecondaryPlayer}")
             .AppendLine($"MainCubeID: {MainCubeID}");
 
-        if (ChildCubeIdsGrid == null)
+        if (Grid == null)
         {
             log.Append("CubeGrid: null");
         }
@@ -192,9 +169,9 @@ public class CubeDetails
         {
             log.AppendLine("CubeGrid:");
 
-            for (int rowIndex = 0; rowIndex < _childCubeIdsGrid.Count; rowIndex++)
+            for (int rowIndex = 0; rowIndex < _grid.Count; rowIndex++)
             {
-                List<List<string>> row = _childCubeIdsGrid[rowIndex];
+                List<List<string>> row = _grid[rowIndex];
                 log.Append($"  [{rowIndex}]: ");
 
                 if (row == null)
@@ -213,7 +190,7 @@ public class CubeDetails
                     log.Append(']');
                 }
 
-                if (rowIndex < _childCubeIdsGrid.Count - 1)
+                if (rowIndex < _grid.Count - 1)
                 {
                     log.AppendLine();
                 }

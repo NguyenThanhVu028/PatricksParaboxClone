@@ -8,16 +8,20 @@ public enum GameEvent
     Graphics_Render,
 
     // Inputs
-    Input_Movement,
+    Input_Move,
+    Input_Quit,
 
     // Gameplay Events
     Level_OpenNormal,
     Level_OpenCustom,
-    Cube_InitStart,
-    Cube_InitEnd,
+
+    Cube_StartInit,
+    Cube_StartInitRelations,
+    Cube_EndInit,
     Cube_StartMove,
     Cube_Stay,
     Cube_AllSettled,
-    Game_Finish,
-    Game_Quit,
+
+    GameStart,
+    Game_Finish
 }

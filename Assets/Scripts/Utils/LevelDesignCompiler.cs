@@ -527,14 +527,14 @@ public class LevelDesignCompiler
                     case CubeProperties.CUBE_GRID:
                         if (value is List<List<string>> cubeGrid)
                         {
-                            _cubeDetails.ChildCubeIdsGrid = new();
+                            _cubeDetails.Grid = new();
                             for (int row = 0; row < cubeGrid.Count; row++)
                             {
-                                _cubeDetails.ChildCubeIdsGrid.Add(new());
+                                _cubeDetails.Grid.Add(new());
                                 for (int col = 0; col < cubeGrid[row].Count; col++)
                                 {
                                     var idsList = ParseIDList(cubeGrid[row][col]);
-                                    _cubeDetails.ChildCubeIdsGrid[row].Add(idsList);
+                                    _cubeDetails.Grid[row].Add(idsList);
                                 }
                             }
                             if (_debugProcess) Debug.Log($"Apply new value to {_currentProperty}");
