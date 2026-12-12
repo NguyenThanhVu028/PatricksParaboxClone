@@ -67,4 +67,60 @@ public class GeneralTest : MonoBehaviour
         Debug.Log($"Start removing from {GameEvent.Graphics_PreRender}");
         GlobalEventsHub.Instance.RemoveListener(GameEvent.Graphics_PreRender, (Action)TestListener);
     }
+
+    [ContextMenu("Test component - object life cycle")]
+    public void TestLifCycle()
+    {
+        Debug.Log("Create Test Object");
+        TestObject testObject = new(true);
+        Debug.Log("Object created");
+        Debug.Log("Try add component after init");
+        testObject.RegisterComponent(new TestComponent());
+        Debug.Log("Component added");
+        Debug.Log("Active false");
+        testObject.IsActive = false;
+        Debug.Log("Active true");
+        testObject.IsActive = true;
+    }
+
+    private class TestObject : MyObject
+    {
+        public TestObject(bool isActive = true) : base(isActive)
+        {
+            Debug.Log("Add component within Init");
+            RegisterComponent(new TestComponent());
+            Debug.Log("Component added");
+        }
+
+
+    }
+
+    private class TestComponent : MyComponent
+    {
+        private static int _componentCount = 0;
+        private int _myCount;
+
+        public TestComponent()
+        {
+            _myCount = ++_componentCount;
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            Debug.Log($"{_myCount}: OnEnable");
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            Debug.Log($"{_myCount}: OnDisable");
+        }
+
+        protected override void OnStart()
+        {
+            base.OnStart();
+            Debug.Log($"{_myCount}: OnStart");
+        }
+    }
 }

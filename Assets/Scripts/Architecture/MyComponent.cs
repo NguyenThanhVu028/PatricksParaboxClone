@@ -43,6 +43,10 @@ public class MyComponent
         UnSubscribeObjectLifeCycle();
         _thisObject = myObject;
         SubscribeObjectLifeCycle();
+
+        OnEnable();
+        OnStart();
+
         return true;
     }
 
@@ -55,7 +59,6 @@ public class MyComponent
 
         _thisObject.OnEnable += OnEnable;
         _thisObject.OnDisable += OnDisable;
-        _thisObject.OnStart += OnStart;
         _thisObject.OnUpdate += OnUpdate;
         _thisObject.OnLateUpdate += OnLateUpdate;
         _thisObject.OnFixedUpdate += OnFixedUpdate;
@@ -70,7 +73,6 @@ public class MyComponent
 
         _thisObject.OnEnable -= OnEnable;
         _thisObject.OnDisable -= OnDisable;
-        _thisObject.OnStart -= OnStart;
         _thisObject.OnUpdate -= OnUpdate;
         _thisObject.OnLateUpdate -= OnLateUpdate;
         _thisObject.OnFixedUpdate -= OnFixedUpdate;

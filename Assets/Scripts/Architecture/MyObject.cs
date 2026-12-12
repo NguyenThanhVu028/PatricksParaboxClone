@@ -5,7 +5,7 @@ public abstract class MyObject
 {
     protected List<MyComponent> _components = new();
     protected RelativeTransform _transform;
-    protected bool _isActive = true;
+    protected bool _isActive = false;
 
     protected string DebugPrefix
     {
@@ -14,7 +14,6 @@ public abstract class MyObject
 
     public event Action OnEnable;
     public event Action OnDisable;
-    public event Action OnStart;
     public event Action<float> OnUpdate;
     public event Action<float> OnLateUpdate;
     public event Action<float> OnFixedUpdate;
@@ -77,7 +76,6 @@ public abstract class MyObject
         Transform = new RelativeTransform();
 
         IsActive = isActive;
-        if (isActive) OnStart?.Invoke();
     }
 
     public virtual bool RegisterComponent(MyComponent component)
